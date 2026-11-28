@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
-  confirmouExclusao, iniciais, membroDesde, nomeDoProvedor, resumoDaConta, usaSenha, validarNomePerfil
+  confirmouExclusao, iniciais, membroDesde, nomeDoProvedor, resumoDaConta, usaSenha, validarNomePerfil,
+  primeiroNome
 } from "./perfil"
 
 describe("iniciais", () => {
@@ -74,5 +75,18 @@ describe("resumoDaConta", () => {
 
   it("sem dados", () => {
     expect(resumoDaConta({})).toEqual({ transacoes: 0, caixinhas: 0, guardado: 0, contas: 0, cartoes: 0, dividasAbertas: 0 })
+  })
+})
+
+describe("primeiroNome", () => {
+  it("pega só a primeira palavra", () => {
+    expect(primeiroNome("Maria da Silva")).toBe("Maria")
+    expect(primeiroNome("  Bryan ")).toBe("Bryan")
+  })
+
+  it("sem nome devolve texto vazio", () => {
+    expect(primeiroNome("")).toBe("")
+    expect(primeiroNome(null)).toBe("")
+    expect(primeiroNome(undefined)).toBe("")
   })
 })

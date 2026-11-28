@@ -4,6 +4,25 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.18.0",
+    titulo: "Entrada no app mais profissional",
+    itens: [
+      "Tela de login com a divisória em rampa, que se espelha ao trocar entre entrar e criar conta",
+      "Animação ao entrar: o cartão some, o ícone do app abre uma onda e aparece uma saudação com o seu nome",
+      "O app abre com as peças subindo em cascata (desligada no Modo leve)"
+    ]
+  },
+  {
+    versao: "1.17.0",
+    titulo: "Botão do celular melhorado",
+    itens: [
+      "O botão do menu agora mostra o nome da tela em que você está",
+      "Ao rolar a página para baixo ele encolhe e deixa o conteúdo livre; ao rolar para cima, volta",
+      "Adicionar ficou em destaque dentro do menu, e o Esc fecha o menu",
+      "Em telas baixas a lista rola, e o botão respeita a barra do iPhone"
+    ]
+  },
+  {
     versao: "1.16.0",
     titulo: "Etiquetas nos lançamentos",
     itens: [

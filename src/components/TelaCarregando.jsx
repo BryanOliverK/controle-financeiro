@@ -10,7 +10,7 @@ const SEGUNDOS_ATE_AVISO = 8
 
 // Tela mostrada enquanto o app confere o login e baixa os dados da nuvem.
 // etapa: 0 = verificando login, 1 = sincronizando dados.
-function TelaCarregando({ etapa = 0, modoEscuro, erro = "" }) {
+function TelaCarregando({ etapa = 0, modoEscuro, erro = "", nome = "" }) {
 
   const [demorando, setDemorando] = useState(false)
   const [largura, setLargura] = useState(0)
@@ -59,6 +59,8 @@ function TelaCarregando({ etapa = 0, modoEscuro, erro = "" }) {
         <span className="carregando-icone"><Icone nome="carteira" tamanho={32} /></span>
 
         <h1>Controle Financeiro</h1>
+
+        {nome && etapa === 1 && !erro && <p className="carregando-ola">Olá, {nome}!</p>}
 
         <div
           className="carregando-barra"

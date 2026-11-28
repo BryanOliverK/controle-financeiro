@@ -19,6 +19,11 @@ export function iniciais(nome, email) {
   return letra ? letra.toUpperCase() : "?"
 }
 
+// "Maria da Silva" -> "Maria"; sem nome devolve ""
+export function primeiroNome(nome) {
+  return String(nome ?? "").trim().split(/\s+/)[0] || ""
+}
+
 // "google.com" | "password" | ... -> texto para mostrar
 export function nomeDoProvedor(providerData) {
   const ids = (providerData ?? []).map((p) => p?.providerId)

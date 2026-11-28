@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
@@ -43,7 +43,7 @@ import { semCartao, semOculta } from './utils/historico'
 import { chaveFatura, infoCartao, limparFaturasPagas, registrarCartoes } from './utils/cartoes'
 import { listarCompromissos } from './utils/compromissos'
 import { fotoDeArquivo } from './utils/foto'
-import { iniciais } from './utils/perfil'
+import { iniciais, primeiroNome } from './utils/perfil'
 import { preferePoucoMovimento } from './utils/animacao'
 import { infoConta, limparContas, limparTransferencias, registrarContas, semConta, validarTransferencia } from './utils/contas'
 import { comPagamento, limparDividas, semPagamento, transacaoDoPagamento, validarPagamento } from './utils/dividas'
@@ -1314,6 +1314,53 @@ function App() {
     document.title = bloqueio.bloqueado ? "Bloqueado · Controle Financeiro" : aba === "inicio" || !nome ? "Controle Financeiro" : `${nome} · Controle Financeiro`
   }, [aba, bloqueio.bloqueado])
 
+  // Animação de entrada: o login sai com uma onda e, quando o app abre, as peças aparecem em cascata
+  const viuLogin = useRef(false)
+  const jaEntrou = useRef(false)
+  const [loginSaindo, setLoginSaindo] = useState(false)
+  const [entrando, setEntrando] = useState(false)
+
+  useEffect(() => {
+    if (!verificandoLogin && !usuario) {
+      viuLogin.current = true
+      jaEntrou.current = false
+    }
+  }, [verificandoLogin, usuario])
+
+  useEffect(() => {
+    if (!usuario || !viuLogin.current) {
+      return undefined
+    }
+
+    viuLogin.current = false
+
+    if (modoLeve) {
+      return undefined
+    }
+
+    setLoginSaindo(true)
+    const timer = setTimeout(() => setLoginSaindo(false), 850)
+    return () => clearTimeout(timer)
+  }, [usuario, modoLeve])
+
+  const podeEntrar = Boolean(usuario) && sincronizado && !bloqueio.bloqueado
+
+  useEffect(() => {
+    if (!podeEntrar || jaEntrou.current) {
+      return undefined
+    }
+
+    jaEntrou.current = true
+
+    if (modoLeve) {
+      return undefined
+    }
+
+    setEntrando(true)
+    const timer = setTimeout(() => setEntrando(false), 1500)
+    return () => clearTimeout(timer)
+  }, [podeEntrar, modoLeve])
+
   // Com o app aberto e sincronizado, baixa as outras telas em segundo plano
   useEffect(() => {
     if (!usuario || !sincronizado) {
@@ -1368,9 +1415,10 @@ function App() {
     return <TelaCarregando etapa={0} modoEscuro={modoEscuro} />
   }
 
-  if (!usuario) {
+  if (!usuario || loginSaindo) {
     return (
       <Login
+        saindo={Boolean(usuario)}
         onEntrar={entrarComGoogle}
         onEntrarEmail={entrarComEmail}
         onCriarConta={criarContaComEmail}
@@ -1402,12 +1450,12 @@ function App() {
   }
 
   if (!sincronizado) {
-    return <TelaCarregando etapa={1} modoEscuro={modoEscuro} erro={erroSincronia} />
+    return <TelaCarregando etapa={1} modoEscuro={modoEscuro} erro={erroSincronia} nome={primeiroNome(usuario.displayName)} />
   }
 
   // O que aparece na tela
 
-  const classesApp = ["app", modoEscuro && "modo-escuro", privado && "privado", modoLeve && "modo-leve"]
+  const classesApp = ["app", modoEscuro && "modo-escuro", privado && "privado", modoLeve && "modo-leve", entrando && "app-entrada"]
     .filter(Boolean)
     .join(" ")
 

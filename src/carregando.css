@@ -310,3 +310,13 @@
   gap: 16px;
   padding-top: 8px;
 }
+
+/* Saudação depois de entrar */
+
+.carregando-card .carregando-ola {
+  margin: -8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brand);
+  animation: entrar-aba 0.5s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

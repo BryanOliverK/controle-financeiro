@@ -11,7 +11,8 @@ function Login({
   onRecuperarSenha,
   erro,
   modoEscuro,
-  modoLeve
+  modoLeve,
+  saindo = false
 }) {
 
   const [criando, setCriando] = useState(false)
@@ -89,12 +90,12 @@ function Login({
     )
   }
 
-  const classes = ["tela-login", modoEscuro && "modo-escuro", modoLeve && "modo-leve"]
+  const classes = ["tela-login", modoEscuro && "modo-escuro", modoLeve && "modo-leve", saindo && "saindo"]
     .filter(Boolean)
     .join(" ")
 
   return (
-    <div className={classes} style={{ backgroundImage: `url("${fundo}")` }}>
+    <div className={classes} style={{ backgroundImage: `url("${fundo}")` }} aria-busy={saindo || undefined}>
       <div className={criando ? "lg-vidro criando" : "lg-vidro"}>
 
         {/* Painel do formulário: desliza para o outro lado ao trocar de modo */}
@@ -204,6 +205,7 @@ function Login({
 
         {/* Painel lateral: convida a trocar de modo e desliza para o lado oposto */}
         <div className="lg-boas-vindas">
+         <div className="lg-boas-forma">
           <h2 key={criando ? "volta" : "novo"} className="lg-aparece">
             {criando ? "Bem-vindo de volta!" : "Novo por aqui?"}
           </h2>
@@ -218,9 +220,18 @@ function Login({
             {criando ? "Entrar" : "Criar conta"}
             <span aria-hidden="true"> →</span>
           </button>
+         </div>
         </div>
 
       </div>
+
+      {/* Depois de entrar: o cartão some e o ícone do app abre uma onda antes da próxima tela */}
+      {saindo && (
+        <div className="lg-entrando" role="status">
+          <span className="lg-entrando-icone"><Icone nome="carteira" tamanho={34} /></span>
+          <span className="lg-entrando-texto">Entrando…</span>
+        </div>
+      )}
     </div>
   )
 }
