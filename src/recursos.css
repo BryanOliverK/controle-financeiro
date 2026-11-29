@@ -3352,3 +3352,105 @@
 .modo-leve .etq-link {
   transition: none;
 }
+
+/* ----- Perfil: escolha do estilo do menu no celular ----- */
+
+.perfil-estilos {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.perfil-estilos legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.perfil-estilos legend strong {
+  font-size: 14px;
+}
+
+.perfil-estilos legend small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.perfil-estilos-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.perfil-estilo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.perfil-estilo:hover {
+  border-color: var(--text-muted);
+}
+
+.perfil-estilo.marcado {
+  border-color: var(--brand);
+  background-color: var(--brand-soft);
+}
+
+.perfil-estilo input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.perfil-estilo:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.perfil-estilo strong {
+  font-size: 14px;
+}
+
+.perfil-estilo small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.mini-menu {
+  width: 72px;
+  height: 54px;
+  margin-bottom: 4px;
+}
+
+.mm-painel {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.mm-ponto {
+  fill: var(--text-muted);
+  opacity: 0.55;
+}
+
+.mm-forte,
+.mm-botao {
+  fill: var(--brand);
+}

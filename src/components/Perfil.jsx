@@ -14,6 +14,7 @@ import {
   usaSenha
 } from "../utils/perfil"
 import { brl } from "../utils/formatar"
+import { ESTILOS_MENU } from "../utils/menu"
 
 function Interruptor({ ligado, onAlternar, titulo, texto }) {
   return (
@@ -28,10 +29,37 @@ function Interruptor({ ligado, onAlternar, titulo, texto }) {
   )
 }
 
+// Miniatura de cada estilo do menu do celular
+function MiniMenu({ id }) {
+  if (id === "folha") {
+    return (
+      <svg viewBox="0 0 64 48" aria-hidden="true" className="mini-menu">
+        <rect x="6" y="4" width="52" height="30" rx="7" className="mm-painel" />
+        {[0, 1, 2].map((l) => [0, 1, 2].map((c) => (
+          <circle key={`${l}${c}`} cx={18 + c * 14} cy={13 + l * 8} r="3" className={l === 2 && c === 2 ? "mm-forte" : "mm-ponto"} />
+        )))}
+        <rect x="6" y="38" width="24" height="7" rx="3.5" className="mm-botao" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg viewBox="0 0 64 48" aria-hidden="true" className="mini-menu">
+      {[[10, 6], [15, 14], [19, 22], [16, 30]].map(([x, y]) => (
+        <g key={y}>
+          <circle cx={x + 3} cy={y + 3} r="3.2" className="mm-ponto" />
+          <rect x={x + 9} y={y} width="20" height="6" rx="3" className="mm-painel" />
+        </g>
+      ))}
+      <circle cx="10" cy="41" r="5" className="mm-botao" />
+    </svg>
+  )
+}
+
 // Perfil: dados da conta, preferências deste aparelho, backup e segurança.
 function Perfil({
   usuario, versao, dados, foto, onTrocarFoto, onRemoverFoto,
-  modoEscuro, onModoEscuro, iniciarPrivado, onIniciarPrivado, modoLeve, onModoLeve, bloqueio, onAviso,
+  modoEscuro, onModoEscuro, iniciarPrivado, onIniciarPrivado, modoLeve, onModoLeve, estiloMenu, onEstiloMenu, bloqueio, onAviso,
   onSalvarNome, onEnviarRedefinicao, onSair, onExcluirConta,
   onExportarBackup, onImportarBackup
 }) {
@@ -195,6 +223,30 @@ function Perfil({
           titulo="Modo leve"
           texto="Desliga animações e efeitos. Ajuda em aparelhos mais fracos e em quem se incomoda com movimento."
         />
+
+        <fieldset className="perfil-estilos">
+          <legend>
+            <strong>Menu no celular</strong>
+            <small>Como o botão do menu abre as telas. Não muda nada no computador.</small>
+          </legend>
+
+          <div className="perfil-estilos-lista">
+            {ESTILOS_MENU.map((e) => (
+              <label key={e.id} className={estiloMenu === e.id ? "perfil-estilo marcado" : "perfil-estilo"}>
+                <input
+                  type="radio"
+                  name="estilo-menu"
+                  value={e.id}
+                  checked={estiloMenu === e.id}
+                  onChange={() => onEstiloMenu(e.id)}
+                />
+                <MiniMenu id={e.id} />
+                <strong>{e.nome}</strong>
+                <small>{e.texto}</small>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <Interruptor
           ligado={iniciarPrivado}

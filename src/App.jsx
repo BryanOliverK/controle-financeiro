@@ -44,6 +44,7 @@ import { chaveFatura, infoCartao, limparFaturasPagas, registrarCartoes } from '.
 import { listarCompromissos } from './utils/compromissos'
 import { fotoDeArquivo } from './utils/foto'
 import { iniciais, primeiroNome } from './utils/perfil'
+import { ESTILO_MENU_PADRAO, limparEstiloMenu } from './utils/menu'
 import { preferePoucoMovimento } from './utils/animacao'
 import { infoConta, limparContas, limparTransferencias, registrarContas, semConta, validarTransferencia } from './utils/contas'
 import { comPagamento, limparDividas, semPagamento, transacaoDoPagamento, validarPagamento } from './utils/dividas'
@@ -155,6 +156,8 @@ function App() {
   const [iniciarPrivado, setIniciarPrivado] = useLocalStorage("iniciarPrivado", true)
   const [privado, setPrivado] = useState(iniciarPrivado)
   const [modoLeve, setModoLeve] = useLocalStorage("modoLeve", preferePoucoMovimento())
+  const [estiloMenuSalvo, setEstiloMenu] = useLocalStorage("menuCelular", ESTILO_MENU_PADRAO)
+  const estiloMenu = limparEstiloMenu(estiloMenuSalvo)
   const [mes, setMes] = useState("todos")
 
   const [busca, setBusca] = useState("")
@@ -1464,7 +1467,7 @@ function App() {
 
       <a href="#conteudo" className="pular-conteudo" onClick={irParaConteudo}>Pular para o conteúdo</a>
 
-      <Sidebar abas={abasComSelo} aba={aba} onMudar={mudarAba} />
+      <Sidebar abas={abasComSelo} aba={aba} onMudar={mudarAba} estilo={estiloMenu} />
 
       <main className="conteudo" id="conteudo" tabIndex={-1}>
 
@@ -1787,6 +1790,8 @@ function App() {
               onIniciarPrivado={() => setIniciarPrivado(!iniciarPrivado)}
               modoLeve={modoLeve}
               onModoLeve={() => setModoLeve(!modoLeve)}
+              estiloMenu={estiloMenu}
+              onEstiloMenu={setEstiloMenu}
               bloqueio={bloqueio}
               onAviso={mostrarAviso}
               onSalvarNome={salvarNome}
