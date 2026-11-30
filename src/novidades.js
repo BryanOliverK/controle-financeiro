@@ -1,8 +1,17 @@
 // Lista do que mudou em cada versão. Ao publicar uma atualização, acrescente
 // uma entrada NO TOPO (a mais nova primeiro): ela aparece na aba Avisos.
-// Só as 3 mais recentes são mostradas.
+// Só as 10 mais recentes são mostradas.
 
 export const NOVIDADES = [
+  {
+    versao: "1.22.0",
+    titulo: "Aparelhos conectados e mais novidades nos Avisos",
+    itens: [
+      "Em Perfil, veja os aparelhos onde sua conta foi usada, com o último acesso de cada um",
+      "Peça para um aparelho sair (ou todos os outros): ele encerra a sessão quando o app for aberto lá",
+      "A aba Avisos agora mostra as 10 novidades mais recentes, em vez de 3"
+    ]
+  },
   {
     versao: "1.21.0",
     titulo: "Histórico de alterações e cópias na nuvem",

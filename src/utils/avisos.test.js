@@ -102,8 +102,8 @@ describe("gerarAvisos: ordem e ids", () => {
     expect(ranks).toEqual([...ranks].sort((x, y) => x - y))
   })
 
-  it("mostra só as 3 novidades mais recentes", () => {
-    expect(gerarAvisos(base, hoje).filter((x) => x.tipo === "novidade")).toHaveLength(3)
+  it("mostra só as 10 novidades mais recentes", () => {
+    expect(gerarAvisos(base, hoje).filter((x) => x.tipo === "novidade")).toHaveLength(10)
   })
 
   it("o id muda quando a situação fica mais urgente (aviso lido volta)", () => {

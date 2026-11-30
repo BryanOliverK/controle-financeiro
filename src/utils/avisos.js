@@ -16,6 +16,7 @@ import { NOVIDADES } from "../novidades"
 
 const DIAS_DE_ANTECEDENCIA = 3
 const MAX_LIDOS = 300
+const MAX_NOVIDADES = 10
 
 const RANK = { urgente: 0, alerta: 1, info: 2 }
 
@@ -241,7 +242,7 @@ export function gerarAvisos({ transacoes, recorrentes, cartoes, faturasPagas, or
   }
 
   // ----- Novidades do app -----
-  NOVIDADES.slice(0, 3).forEach((n, i) => {
+  NOVIDADES.slice(0, MAX_NOVIDADES).forEach((n, i) => {
     avisos.push({
       id: `novidade-${n.versao}`,
       nivel: "info",

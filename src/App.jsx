@@ -65,6 +65,9 @@ import {
 import { baixarBackup, lerBackup } from './utils/backup'
 import { adicionarEntradas, descrever as descreverAtividade, diferencas, limparHistorico, podeReverter, reverter } from './utils/atividade'
 import { useBackupNuvem } from './hooks/useBackupNuvem'
+import { idDoAparelho, useAparelhos } from './hooks/useAparelhos'
+import { limparAparelhos, pedirSaida, pedirSaidaDosOutros, removerAparelho } from './utils/aparelhos'
+import Aparelhos from './components/Aparelhos'
 import CopiasNuvem from './components/CopiasNuvem'
 import { baixarCSV } from './utils/exportar'
 import {
@@ -194,6 +197,7 @@ function App() {
   const [transferencias, setTransferencias] = useLocalStorage("transferencias", [])
   const [foto, setFoto] = useLocalStorage("foto", "", { texto: true })
   const [historico, setHistorico] = useLocalStorage("historico", [])
+  const [aparelhos, setAparelhos] = useLocalStorage("aparelhos", [])
   const [ultimoBackup, setUltimoBackup] = useLocalStorage("ultimoBackup", 0)
   const [modoEscuro, setModoEscuro] = useLocalStorage("modoEscuro", false)
   const [boasVindasVistas, setBoasVindasVistas] = useLocalStorage("boasVindasVistas", false)
@@ -227,9 +231,12 @@ function App() {
     usuario,
     mostrarAviso,
     pausado: excluindoConta,
-    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico },
-    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico }
+    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos },
+    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos }
   })
+
+  // Aparelhos conectados (e saída remota)
+  useAparelhos({ usuario, sincronizado, pausado: excluindoConta, aparelhos, setAparelhos, onSair: sair })
 
   // Histórico de alterações: compara a lista de antes com a de agora.
   // Mudanças que vieram da nuvem (outro aparelho) não entram: já foram
@@ -1137,6 +1144,22 @@ function App() {
     }
   }
 
+  const meuIdAparelho = idDoAparelho()
+
+  function sairAparelho(id) {
+    setAparelhos((atual) => pedirSaida(atual, id, meuIdAparelho, Date.now()))
+    mostrarAviso("Pedido enviado: o aparelho sai quando o app estiver aberto lá")
+  }
+
+  function sairDosOutros() {
+    setAparelhos((atual) => pedirSaidaDosOutros(atual, meuIdAparelho, Date.now()))
+    mostrarAviso("Pedido enviado aos outros aparelhos")
+  }
+
+  function removerDaLista(id) {
+    setAparelhos((atual) => removerAparelho(atual, id, meuIdAparelho))
+  }
+
   function desfazerAtividade(entrada) {
     if (!podeReverter(entrada, transacoes)) {
       return
@@ -1916,6 +1939,15 @@ function App() {
               onExcluirConta={excluirMinhaConta}
               onExportarBackup={exportarBackup}
               onImportarBackup={importarBackup}
+              aparelhos={
+                <Aparelhos
+                  aparelhos={limparAparelhos(aparelhos)}
+                  meuId={meuIdAparelho}
+                  onSair={sairAparelho}
+                  onSairDosOutros={sairDosOutros}
+                  onRemover={removerDaLista}
+                />
+              }
               copias={
                 <CopiasNuvem
                   copias={copiasNuvem}
