@@ -4,6 +4,15 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.20.0",
+    titulo: "Nova intro, novo fundo e menu em barra",
+    itens: [
+      "Intro ao entrar no app: logo com ondas, saudação (Bom dia, Boa tarde ou Boa noite) com o seu nome e barra de progresso",
+      "O fundo do login agora é verde, combinando com as cores do aplicativo",
+      "Novo estilo de menu no celular: Barra embaixo, com o botão + no centro e o Mais para as outras telas. Escolha em Perfil > Preferências"
+    ]
+  },
+  {
     versao: "1.19.0",
     titulo: "Escolha o menu do celular",
     itens: [

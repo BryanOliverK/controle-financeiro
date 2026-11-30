@@ -3,7 +3,8 @@
 
 export const ESTILOS_MENU = [
   { id: "curva", nome: "Em curva", texto: "As opções sobem em arco a partir do botão." },
-  { id: "folha", nome: "Em grade", texto: "Um painel com todas as telas lado a lado." }
+  { id: "folha", nome: "Em grade", texto: "Um painel com todas as telas lado a lado." },
+  { id: "barra", nome: "Barra embaixo", texto: "Barra fixa com as telas principais e o botão + no centro." }
 ]
 
 export const ESTILO_MENU_PADRAO = "curva"
@@ -26,4 +27,21 @@ export function posicoesMenu(abas) {
   })
 
   return mapa
+}
+
+// Estilo "barra": quais telas ficam na barra e quais vão para o botão "Mais".
+// Esquerda: Início e Transações. Centro: o botão de destaque (Adicionar). Direita: Gráficos.
+// O resto (Caixinhas, Contas, Planejar, Avisos, Perfil...) abre pelo "Mais".
+const NA_BARRA = ["inicio", "transacoes", "graficos"]
+
+export function dividirBarra(abas) {
+  const centro = abas.find((a) => a.destaque) ?? null
+  const principais = NA_BARRA.map((id) => abas.find((a) => a.id === id)).filter(Boolean)
+
+  return {
+    esquerda: principais.slice(0, 2),
+    centro,
+    direita: principais.slice(2),
+    mais: abas.filter((a) => a !== centro && !NA_BARRA.includes(a.id))
+  }
 }

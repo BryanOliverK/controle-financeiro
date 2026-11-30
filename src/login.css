@@ -19,7 +19,7 @@
   box-sizing: border-box;
   font-family: var(--font);
   color: var(--lg-texto);
-  background: #0c0d0f center / cover no-repeat;
+  background: #06120f center / cover no-repeat;
 }
 
 .lg-vidro {
@@ -30,7 +30,7 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 24px;
-  background: rgba(20, 22, 25, 0.5);
+  background: rgba(7, 28, 23, 0.52);
   -webkit-backdrop-filter: blur(22px) saturate(120%);
   backdrop-filter: blur(22px) saturate(120%);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -79,7 +79,7 @@
   clip-path: polygon(66% 0, 100% 0, 100% 100%, 0 100%);
   background:
     radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
-    linear-gradient(135deg, #3a3e44, #1f2226 75%);
+    linear-gradient(135deg, #1a4d42, #0a2420 75%);
   transition: clip-path 0.65s cubic-bezier(0.77, 0, 0.18, 1), padding 0.65s cubic-bezier(0.77, 0, 0.18, 1);
 }
 
@@ -255,7 +255,7 @@
 .login-form input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--lg-texto);
   caret-color: var(--lg-texto);
-  box-shadow: 0 0 0 100px #1d2023 inset;
+  box-shadow: 0 0 0 100px #0f2723 inset;
   transition: background-color 9999s ease 0s;
 }
 
@@ -408,7 +408,7 @@
 
 /* Sem desfoque (Modo leve), o vidro fica mais fechado para manter a leitura */
 .tela-login.modo-leve .lg-vidro {
-  background: rgba(22, 24, 27, 0.92);
+  background: rgba(8, 28, 24, 0.94);
 }
 
 /* ----- Telas pequenas ----- */

@@ -19,6 +19,7 @@ import Icone from './components/Icone'
 import Vazio from './components/Vazio'
 import Login from './components/Login'
 import TelaCarregando from './components/TelaCarregando'
+import TelaIntro from './components/TelaIntro'
 
 import { NOVIDADES } from './novidades'
 import LimiteDeErro from './components/LimiteDeErro'
@@ -89,6 +90,7 @@ import './extras.css'
 import './caixinhas.css'
 import './login.css'
 import './carregando.css'
+import './intro.css'
 import './recursos.css'
 
 // data vazia = hoje (o formulário mostra a data de hoje e resolve ao salvar)
@@ -1322,6 +1324,8 @@ function App() {
   const jaEntrou = useRef(false)
   const [loginSaindo, setLoginSaindo] = useState(false)
   const [entrando, setEntrando] = useState(false)
+  const [intro, setIntro] = useState(false)
+  const [introLiberada, setIntroLiberada] = useState(false)
 
   useEffect(() => {
     if (!verificandoLogin && !usuario) {
@@ -1342,11 +1346,19 @@ function App() {
     }
 
     setLoginSaindo(true)
+    setIntro(true)
+    setIntroLiberada(false)
+
     const timer = setTimeout(() => setLoginSaindo(false), 850)
     return () => clearTimeout(timer)
   }, [usuario, modoLeve])
 
-  const podeEntrar = Boolean(usuario) && sincronizado && !bloqueio.bloqueado
+  // A intro só aparece se não houver erro de sincronização nem bloqueio por PIN
+  const introVisivel = intro && !loginSaindo && !modoLeve && !erroSincronia && !bloqueio.bloqueado && Boolean(usuario)
+
+  // O app só é desenhado depois que a intro liberou (tempo mínimo + dados chegaram)
+  const introAtiva = intro && !modoLeve
+  const podeEntrar = Boolean(usuario) && sincronizado && !bloqueio.bloqueado && (!introAtiva || introLiberada)
 
   useEffect(() => {
     if (!podeEntrar || jaEntrou.current) {
@@ -1360,9 +1372,18 @@ function App() {
     }
 
     setEntrando(true)
+    return undefined
+  }, [podeEntrar, modoLeve])
+
+  // A cascata de entrada dura um instante e depois a classe sai
+  useEffect(() => {
+    if (!entrando) {
+      return undefined
+    }
+
     const timer = setTimeout(() => setEntrando(false), 1500)
     return () => clearTimeout(timer)
-  }, [podeEntrar, modoLeve])
+  }, [entrando])
 
   // Com o app aberto e sincronizado, baixa as outras telas em segundo plano
   useEffect(() => {
@@ -1452,6 +1473,23 @@ function App() {
     )
   }
 
+  // Intro depois do login: continua na tela por baixo da animação de saída (mesma posição na árvore)
+  const noIntro = introVisivel
+    ? (
+      <TelaIntro
+        key="intro"
+        nome={primeiroNome(usuario.displayName)}
+        pronto={sincronizado}
+        onLiberar={() => setIntroLiberada(true)}
+        onSaiu={() => setIntro(false)}
+      />
+    )
+    : null
+
+  if (introVisivel && (!sincronizado || !introLiberada)) {
+    return <>{null}{noIntro}</>
+  }
+
   if (!sincronizado) {
     return <TelaCarregando etapa={1} modoEscuro={modoEscuro} erro={erroSincronia} nome={primeiroNome(usuario.displayName)} />
   }
@@ -1463,6 +1501,7 @@ function App() {
     .join(" ")
 
   return (
+    <>
     <div className={classesApp}>
 
       <a href="#conteudo" className="pular-conteudo" onClick={irParaConteudo}>Pular para o conteúdo</a>
@@ -1941,6 +1980,10 @@ function App() {
       )}
 
     </div>
+
+    {/* A intro continua por cima enquanto sai, revelando o app */}
+    {noIntro}
+    </>
   )
 }
 

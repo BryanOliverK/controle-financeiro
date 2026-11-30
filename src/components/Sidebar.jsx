@@ -1,42 +1,70 @@
 import Icone from "./Icone"
 import { useEffect, useRef, useState } from "react"
-import { ESTILO_MENU_PADRAO, posicoesMenu } from "../utils/menu"
+import { ESTILO_MENU_PADRAO, dividirBarra, posicoesMenu } from "../utils/menu"
+
+// Ícone de uma opção: o desenho (ou a foto/iniciais do Perfil) e o selo de não lidos
+function IconeItem({ item }) {
+  return (
+    <span className="sidebar-icone">
+      {item.avatar ? (
+        <span className="sidebar-avatar" aria-hidden="true">
+          {item.avatar.foto ? (
+            <img src={item.avatar.foto} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            item.avatar.iniciais
+          )}
+        </span>
+      ) : (
+        <Icone nome={item.icone} tamanho={22} traco={1.6} />
+      )}
+
+      {item.selo > 0 && (
+        <span className="sidebar-selo" aria-label={`${item.selo} não lidos`}>
+          {item.selo > 9 ? "9+" : item.selo}
+        </span>
+      )}
+    </span>
+  )
+}
 
 // Menu lateral. Muda conforme a tela:
 //  - computador largo: menu expandido (ícone ao lado do nome);
 //  - computador/tablet: coluna estreita (nome embaixo do ícone);
 //  - janela baixa: tudo encolhe, e o que não couber rola, com o Perfil sempre visível;
 //  - celular: botão que mostra a tela atual e abre as opções para cima, em dois estilos
-//    à escolha da pessoa (estilo): "curva" (fila em arco) ou "folha" (painel em grade). Ao rolar a página
-//    para baixo ele encolhe (só o ícone); ao rolar para cima, volta a mostrar o nome.
+//    à escolha da pessoa (estilo): "curva" (fila em arco) ou "folha" (painel em grade); ao rolar a
+//    página para baixo o botão encolhe (só o ícone) e ao rolar para cima volta a mostrar o nome.
+//    No estilo "barra" o botão não existe: uma barra fixa embaixo mostra as telas principais.
 // Cada item pode ter: grupo (itens do mesmo grupo ficam juntos), destaque (botão
 // principal), rodape (fixo embaixo) e avatar (foto ou iniciais no lugar do ícone).
 function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
 
   const [aberto, setAberto] = useState(false)
   const [compacto, setCompacto] = useState(false)
+  const [maisAberto, setMaisAberto] = useState(false)
   const botao = useRef(null)
 
   const abaAtual = abas.find((item) => item.id === aba) ?? abas[0]
   const posicoes = posicoesMenu(abas)
   const totalSelos = abas.reduce((soma, item) => soma + (item.selo || 0), 0)
 
-  // Esc fecha o menu e devolve o foco ao botão
+  // Esc fecha o menu (ou o "Mais" da barra) e devolve o foco ao botão
   useEffect(() => {
-    if (!aberto) {
+    if (!aberto && !maisAberto) {
       return undefined
     }
 
     function tecla(evento) {
       if (evento.key === "Escape") {
         setAberto(false)
+        setMaisAberto(false)
         botao.current?.focus()
       }
     }
 
     document.addEventListener("keydown", tecla)
     return () => document.removeEventListener("keydown", tecla)
-  }, [aberto])
+  }, [aberto, maisAberto])
 
   // Encolhe ao rolar para baixo, volta ao rolar para cima ou no topo
   useEffect(() => {
@@ -79,7 +107,33 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
     return lista.join(" ")
   }
 
+  const barra = estilo === "barra" ? dividirBarra(abas) : null
+  const naMais = barra ? barra.mais.some((item) => item.id === aba) : false
+  const seloMais = barra ? barra.mais.reduce((soma, item) => soma + (item.selo || 0), 0) : 0
+
+  function ir(id) {
+    onMudar(id)
+    setAberto(false)
+    setMaisAberto(false)
+  }
+
+  function itemBarra(item) {
+    return (
+      <button
+        key={item.id}
+        type="button"
+        className={aba === item.id ? "barra-item on" : "barra-item"}
+        onClick={() => ir(item.id)}
+        aria-current={aba === item.id ? "page" : undefined}
+      >
+        <IconeItem item={item} />
+        <span>{item.nome}</span>
+      </button>
+    )
+  }
+
   return (
+    <>
     <aside className={["sidebar", `estilo-${estilo}`, aberto && "aberto", compacto && "compacto"].filter(Boolean).join(" ")}>
 
       <div
@@ -116,25 +170,7 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
               title={item.nome}
               style={{ "--dx": `${posicoes[item.id].dx}px` }}
             >
-              <span className="sidebar-icone">
-                {item.avatar ? (
-                  <span className="sidebar-avatar" aria-hidden="true">
-                    {item.avatar.foto ? (
-                      <img src={item.avatar.foto} alt="" referrerPolicy="no-referrer" />
-                    ) : (
-                      item.avatar.iniciais
-                    )}
-                  </span>
-                ) : (
-                  <Icone nome={item.icone} tamanho={22} traco={1.6} />
-                )}
-
-                {item.selo > 0 && (
-                  <span className="sidebar-selo" aria-label={`${item.selo} não lidos`}>
-                    {item.selo > 9 ? "9+" : item.selo}
-                  </span>
-                )}
-              </span>
+              <IconeItem item={item} />
               <span className="sidebar-nome">{item.nome}</span>
             </button>
           ))}
@@ -142,6 +178,63 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
       </nav>
 
     </aside>
+
+    {/* Estilo "barra": só aparece no celular (o CSS esconde no computador) */}
+    {barra && (
+      <div className={maisAberto ? "barra-inferior mais-aberto" : "barra-inferior"}>
+        <div className="barra-fundo" onClick={() => setMaisAberto(false)} />
+
+        <nav className="barra-mais-painel" aria-label="Mais telas" aria-hidden={!maisAberto}>
+          {barra.mais.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={aba === item.id ? "barra-item on" : "barra-item"}
+              onClick={() => ir(item.id)}
+              aria-current={aba === item.id ? "page" : undefined}
+              tabIndex={maisAberto ? 0 : -1}
+            >
+              <IconeItem item={item} />
+              <span>{item.nome}</span>
+            </button>
+          ))}
+        </nav>
+
+        <nav className="barra-trilho" aria-label="Menu principal">
+          {barra.esquerda.map(itemBarra)}
+
+          {barra.centro && (
+            <button
+              type="button"
+              className={aba === barra.centro.id ? "barra-add on" : "barra-add"}
+              onClick={() => ir(barra.centro.id)}
+              aria-current={aba === barra.centro.id ? "page" : undefined}
+              aria-label={barra.centro.nome}
+            >
+              <Icone nome={barra.centro.icone} tamanho={28} traco={1.8} />
+            </button>
+          )}
+
+          {barra.direita.map(itemBarra)}
+
+          <button
+            ref={botao}
+            type="button"
+            className={naMais || maisAberto ? "barra-item on" : "barra-item"}
+            onClick={() => setMaisAberto(!maisAberto)}
+            aria-expanded={maisAberto}
+            aria-label="Mais telas"
+          >
+            <span className="sidebar-icone">
+              <Icone nome={maisAberto ? "fechar" : "pontos"} tamanho={22} traco={1.6} />
+              {seloMais > 0 && !maisAberto && <span className="barra-ponto" aria-label="Há avisos novos" />}
+            </span>
+            <span>Mais</span>
+          </button>
+        </nav>
+      </div>
+    )}
+    </>
   )
 }
 

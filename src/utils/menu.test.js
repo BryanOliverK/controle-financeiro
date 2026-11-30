@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ESTILO_MENU_PADRAO, ESTILOS_MENU, limparEstiloMenu, posicoesMenu } from "./menu"
+import { ESTILO_MENU_PADRAO, ESTILOS_MENU, dividirBarra, limparEstiloMenu, posicoesMenu } from "./menu"
 
 describe("limparEstiloMenu", () => {
   it("aceita os estilos conhecidos", () => {
@@ -45,5 +45,38 @@ describe("posicoesMenu", () => {
     const muitas = Array.from({ length: 20 }, (_, i) => ({ id: "t" + i }))
     const todos = Object.values(posicoesMenu(muitas))
     expect(todos.every((x) => x.dx >= 0 && x.dx <= 46)).toBe(true)
+  })
+})
+
+describe("dividirBarra", () => {
+  const abas = [
+    { id: "inicio" }, { id: "transacoes" }, { id: "graficos" }, { id: "caixinhas" },
+    { id: "contas" }, { id: "avisos" }, { id: "nova", destaque: true }, { id: "perfil" }
+  ]
+
+  it("separa a barra (2 + destaque + 1) do que vai para o Mais", () => {
+    const d = dividirBarra(abas)
+    expect(d.esquerda.map((a) => a.id)).toEqual(["inicio", "transacoes"])
+    expect(d.centro.id).toBe("nova")
+    expect(d.direita.map((a) => a.id)).toEqual(["graficos"])
+    expect(d.mais.map((a) => a.id)).toEqual(["caixinhas", "contas", "avisos", "perfil"])
+  })
+
+  it("nenhuma tela some: barra + Mais = todas", () => {
+    const d = dividirBarra(abas)
+    const total = d.esquerda.length + (d.centro ? 1 : 0) + d.direita.length + d.mais.length
+    expect(total).toBe(abas.length)
+  })
+
+  it("se faltar uma tela da barra ou o destaque, não quebra", () => {
+    const d = dividirBarra([{ id: "inicio" }, { id: "perfil" }])
+    expect(d.esquerda.map((a) => a.id)).toEqual(["inicio"])
+    expect(d.centro).toBe(null)
+    expect(d.direita).toEqual([])
+    expect(d.mais.map((a) => a.id)).toEqual(["perfil"])
+  })
+
+  it("lista vazia", () => {
+    expect(dividirBarra([])).toEqual({ esquerda: [], centro: null, direita: [], mais: [] })
   })
 })

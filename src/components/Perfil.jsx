@@ -31,6 +31,17 @@ function Interruptor({ ligado, onAlternar, titulo, texto }) {
 
 // Miniatura de cada estilo do menu do celular
 function MiniMenu({ id }) {
+  if (id === "barra") {
+    return (
+      <svg viewBox="0 0 64 48" aria-hidden="true" className="mini-menu">
+        <rect x="4" y="30" width="56" height="14" rx="7" className="mm-painel" />
+        {[14, 24, 42, 52].map((x) => <circle key={x} cx={x} cy="37" r="2.6" className="mm-ponto" />)}
+        <circle cx="33" cy="31" r="6.5" className="mm-botao" />
+        <rect x="14" y="6" width="36" height="14" rx="5" className="mm-painel" />
+      </svg>
+    )
+  }
+
   if (id === "folha") {
     return (
       <svg viewBox="0 0 64 48" aria-hidden="true" className="mini-menu">
