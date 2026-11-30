@@ -54,6 +54,7 @@ import { gerarAvisos, limparAvisosLidos } from './utils/avisos'
 import { calcularPrevisao } from './utils/previsao'
 import { contarEtiquetas, limparEtiquetas } from './utils/etiquetas'
 import { limparIr } from './utils/ir'
+import { limparCenarios } from './utils/planejador'
 import {
   agruparPorData,
   calcularResumo,
@@ -121,7 +122,8 @@ const CARREGAR = {
   MetaGeral: () => import('./components/MetaGeral'),
   ResumoAnual: () => import('./components/ResumoAnual'),
   Recorrentes: () => import('./components/Recorrentes'),
-  Relatorios: () => import('./components/Relatorios')
+  Relatorios: () => import('./components/Relatorios'),
+  Planejador: () => import('./components/Planejador')
 }
 
 const Avisos = lazy(CARREGAR.Avisos)
@@ -141,6 +143,7 @@ const MetaGeral = lazy(CARREGAR.MetaGeral)
 const ResumoAnual = lazy(CARREGAR.ResumoAnual)
 const Recorrentes = lazy(CARREGAR.Recorrentes)
 const Relatorios = lazy(CARREGAR.Relatorios)
+const Planejador = lazy(CARREGAR.Planejador)
 
 const FORM_VAZIO = {
   descricao: "", valor: "", tipo: "", categoria: "", data: "",
@@ -155,6 +158,7 @@ const ABAS = [
   { id: "contas", icone: "carteira", nome: "Contas", grupo: "dinheiro" },
   { id: "planejar", icone: "calendario", nome: "Planejar", grupo: "dinheiro" },
   { id: "relatorios", icone: "documento", nome: "Relatórios", grupo: "dinheiro" },
+  { id: "futuro", icone: "alvo", nome: "Meu futuro", grupo: "dinheiro" },
   { id: "avisos", icone: "sino", nome: "Avisos", grupo: "acoes" },
   { id: "nova", icone: "adicionar", nome: "Adicionar", grupo: "acoes", destaque: true },
   { id: "perfil", icone: "perfil", nome: "Perfil", grupo: "conta", rodape: true }
@@ -202,6 +206,7 @@ function App() {
   const [foto, setFoto] = useLocalStorage("foto", "", { texto: true })
   const [historico, setHistorico] = useLocalStorage("historico", [])
   const [aparelhos, setAparelhos] = useLocalStorage("aparelhos", [])
+  const [cenarios, setCenarios] = useLocalStorage("cenarios", [])
   const [ultimoBackup, setUltimoBackup] = useLocalStorage("ultimoBackup", 0)
   const [modoEscuro, setModoEscuro] = useLocalStorage("modoEscuro", false)
   const [boasVindasVistas, setBoasVindasVistas] = useLocalStorage("boasVindasVistas", false)
@@ -235,8 +240,8 @@ function App() {
     usuario,
     mostrarAviso,
     pausado: excluindoConta,
-    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos },
-    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos }
+    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios },
+    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos, setCenarios }
   })
 
   // Aparelhos conectados (e saída remota)
@@ -1690,7 +1695,7 @@ function App() {
           </div>
         )}
 
-        {!["nova", "caixinhas", "contas", "planejar", "relatorios", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
+        {!["nova", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
           <div className="barra-mes">
             <select
               value={mesAtivo}
@@ -2012,6 +2017,22 @@ function App() {
               onAtualizar={atualizar}
               onMarcar={marcarAvisosLidos}
               onAbrir={mudarAba}
+            />
+          )}
+
+          {aba === "futuro" && (
+            <Planejador
+              transacoes={visiveis}
+              caixinhas={caixinhas}
+              cdi={cdi}
+              pctCdi={pctCdi}
+              cenarios={limparCenarios(cenarios)}
+              onSalvar={(c) => setCenarios((atuais) => limparCenarios([c, ...atuais]))}
+              onExcluir={(id) => {
+                setCenarios((atuais) => atuais.filter((c) => c.id !== id))
+                mostrarAviso("Cenário excluído")
+              }}
+              onAviso={mostrarAviso}
             />
           )}
 

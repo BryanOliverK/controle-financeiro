@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.24.0",
+    titulo: "Meu futuro: planejador de vida",
+    itens: [
+      "Nova tela Meu futuro com três simulações: meta com prazo, financiamento e aposentadoria",
+      "Os campos já vêm preenchidos com o rendimento das suas caixinhas e a média dos últimos meses",
+      "Financiamento compara parcelas fixas (Price) e decrescentes (SAC) e mostra prazos diferentes lado a lado",
+      "Salve cenários (até 12) e compare vários com o que está na tela; eles ficam na nuvem"
+    ]
+  },
+  {
     versao: "1.23.0",
     titulo: "Relatórios e imposto de renda",
     itens: [

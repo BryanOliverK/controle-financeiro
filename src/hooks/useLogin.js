@@ -23,7 +23,7 @@ import { usaSenha, validarNomePerfil } from '../utils/perfil'
 // Se um dia surgir um dado novo guardado no aparelho, ele entra aqui também.
 export const CHAVES_LOCAIS = [
   "transacoes", "caixinhas", "saldo", "entradas", "saidas", "cdi", "pctCdi",
-  "orcamentos", "recorrentes", "categoriasExtras", "cartoes", "faturasPagas", "avisosLidos", "dividas", "contas", "transferencias", "foto", "metaGasto", "historico", "aparelhos", "ultimoBackup",
+  "orcamentos", "recorrentes", "categoriasExtras", "cartoes", "faturasPagas", "avisosLidos", "dividas", "contas", "transferencias", "foto", "metaGasto", "historico", "aparelhos", "cenarios", "ultimoBackup",
   "bloqueio", "bloqueioTentativas"
 ]
 

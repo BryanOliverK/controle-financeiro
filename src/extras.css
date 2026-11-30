@@ -444,3 +444,224 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* ========================= */
+/* PLANEJADOR DE VIDA        */
+/* ========================= */
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plan-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.plan-aba {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.plan-aba.ativa {
+  border-color: var(--brand);
+  background-color: var(--brand);
+  color: #fff;
+}
+
+.plan-aba:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.plan-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-top: 18px;
+}
+
+.plan-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plan-campo label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.plan-campo small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.plan-entrada {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-entrada input {
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-entrada span {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.plan-destaque {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 6px;
+}
+
+.plan-destaque small {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.plan-destaque strong {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--brand);
+  overflow-wrap: anywhere;
+}
+
+.plan-tabela-caixa {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.plan-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.plan-tabela th,
+.plan-tabela td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.plan-tabela thead th {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.plan-comparacao tbody th {
+  font-weight: 600;
+  white-space: normal;
+  min-width: 160px;
+}
+
+.plan-salvar {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.plan-salvar input {
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-subtitulo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.plan-salvo {
+  align-items: center;
+}
+
+.plan-marcar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.plan-marcar span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plan-marcar strong {
+  font-size: 14px;
+}
+
+.plan-marcar small {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .plan-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan-salvar {
+    flex-direction: column;
+  }
+
+  .plan-salvo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-destaque strong {
+    font-size: 26px;
+  }
+}
+
+.plan-entrada input,
+.plan-salvar input {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.plan-entrada input::placeholder,
+.plan-salvar input::placeholder {
+  color: var(--text-muted);
+}
+
+.plan-entrada input:focus,
+.plan-salvar input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
