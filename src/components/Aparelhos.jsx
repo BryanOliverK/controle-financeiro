@@ -53,7 +53,7 @@ function Aparelhos({ aparelhos, meuId, onSair, onSairDosOutros, onRemover }) {
       )}
 
       <p className="copias-aviso">
-        Perdeu um aparelho? Peça para sair e também troque a senha (Perfil > Segurança).
+        Perdeu um aparelho? Peça para sair e também troque a senha (em Perfil, na parte de Segurança).
         Este recurso não derruba a sessão no servidor.
       </p>
     </section>
