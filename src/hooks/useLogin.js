@@ -13,7 +13,7 @@ import {
   signOut,
   updateProfile
 } from 'firebase/auth'
-import { deleteDoc, doc } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore'
 
 import { auth, db, provider } from '../firebase'
 import { mensagemErroAuth } from '../utils/erroAuth'
@@ -23,7 +23,7 @@ import { usaSenha, validarNomePerfil } from '../utils/perfil'
 // Se um dia surgir um dado novo guardado no aparelho, ele entra aqui também.
 export const CHAVES_LOCAIS = [
   "transacoes", "caixinhas", "saldo", "entradas", "saidas", "cdi", "pctCdi",
-  "orcamentos", "recorrentes", "categoriasExtras", "cartoes", "faturasPagas", "avisosLidos", "dividas", "contas", "transferencias", "foto", "metaGasto",
+  "orcamentos", "recorrentes", "categoriasExtras", "cartoes", "faturasPagas", "avisosLidos", "dividas", "contas", "transferencias", "foto", "metaGasto", "historico", "ultimoBackup",
   "bloqueio", "bloqueioTentativas"
 ]
 
@@ -167,6 +167,17 @@ export function useLogin() {
     }
 
     try {
+      // As cópias de backup ficam numa subpasta, que não some junto com o documento
+      try {
+        const copias = await getDocs(collection(db, "usuarios", pessoa.uid, "backups"))
+        await Promise.all(copias.docs.map((d) => deleteDoc(d.ref)))
+      } catch (erro) {
+        // Regras antigas (sem a pasta de cópias): não há o que apagar
+        if (erro?.code !== "permission-denied") {
+          throw erro
+        }
+      }
+
       await deleteDoc(doc(db, "usuarios", pessoa.uid))
     } catch {
       return { erro: "Não foi possível apagar seus dados da nuvem. Nada foi excluído, tente de novo.", nuvemApagada: false }

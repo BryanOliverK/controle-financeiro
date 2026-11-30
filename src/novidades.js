@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.21.0",
+    titulo: "Histórico de alterações e cópias na nuvem",
+    itens: [
+      "Em Perfil, o histórico mostra o que foi criado, editado ou excluído nos últimos 60 dias, com Desfazer e Trazer de volta",
+      "Uma cópia dos seus dados é guardada sozinha na nuvem todo mês (as 6 mais recentes), e dá para restaurar quando quiser",
+      "Se passar de um mês sem baixar um backup em arquivo, um aviso lembra você",
+      "Para ativar as cópias, publique as regras novas do Firestore (arquivo firestore.rules)"
+    ]
+  },
+  {
     versao: "1.20.0",
     titulo: "Nova intro, novo fundo e menu em barra",
     itens: [

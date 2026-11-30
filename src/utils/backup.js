@@ -11,30 +11,31 @@ import { limparParcela } from "./parcelas"
 const VERSAO = 1
 const TAMANHO_MAXIMO = 5 * 1024 * 1024 // 5 MB: um backup de verdade é bem menor
 
+// Conteúdo de um backup (o mesmo formato do arquivo baixado e da cópia na nuvem)
+export function montarBackup({ transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, dividas = [], contas = [], transferencias = [], metaGasto = 0 }) {
+  return {
+    app: "controle-financeiro",
+    versao: VERSAO,
+    exportadoEm: new Date().toISOString(),
+    transacoes,
+    caixinhas,
+    cdi,
+    pctCdi,
+    orcamentos,
+    recorrentes,
+    categoriasExtras,
+    cartoes,
+    faturasPagas,
+    dividas,
+    contas,
+    transferencias,
+    metaGasto
+  }
+}
+
 // Baixa um arquivo .json com todos os dados do app
-export function baixarBackup({ transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, dividas = [], contas = [], transferencias = [], metaGasto = 0 }) {
-  const conteudo = JSON.stringify(
-    {
-      app: "controle-financeiro",
-      versao: VERSAO,
-      exportadoEm: new Date().toISOString(),
-      transacoes,
-      caixinhas,
-      cdi,
-      pctCdi,
-      orcamentos,
-      recorrentes,
-      categoriasExtras,
-      cartoes,
-      faturasPagas,
-      dividas,
-      contas,
-      transferencias,
-      metaGasto
-    },
-    null,
-    2
-  )
+export function baixarBackup(dados) {
+  const conteudo = JSON.stringify(montarBackup(dados), null, 2)
 
   const blob = new Blob([conteudo], { type: "application/json" })
   const url = URL.createObjectURL(blob)

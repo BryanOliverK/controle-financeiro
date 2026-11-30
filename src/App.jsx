@@ -63,6 +63,9 @@ import {
   saldoDoDia
 } from './utils/calculos'
 import { baixarBackup, lerBackup } from './utils/backup'
+import { adicionarEntradas, descrever as descreverAtividade, diferencas, limparHistorico, podeReverter, reverter } from './utils/atividade'
+import { useBackupNuvem } from './hooks/useBackupNuvem'
+import CopiasNuvem from './components/CopiasNuvem'
 import { baixarCSV } from './utils/exportar'
 import {
   arredondar,
@@ -190,6 +193,8 @@ function App() {
   const [contas, setContas] = useLocalStorage("contas", [])
   const [transferencias, setTransferencias] = useLocalStorage("transferencias", [])
   const [foto, setFoto] = useLocalStorage("foto", "", { texto: true })
+  const [historico, setHistorico] = useLocalStorage("historico", [])
+  const [ultimoBackup, setUltimoBackup] = useLocalStorage("ultimoBackup", 0)
   const [modoEscuro, setModoEscuro] = useLocalStorage("modoEscuro", false)
   const [boasVindasVistas, setBoasVindasVistas] = useLocalStorage("boasVindasVistas", false)
 
@@ -218,12 +223,56 @@ function App() {
 
   const online = useOnline()
 
-  const { sincronizado, erroSincronia, enviando, erroEnvio, erroEscuta, tentarDeNovo } = useSincronizacao({
+  const { remotoAplicado, sincronizado, erroSincronia, enviando, erroEnvio, erroEscuta, tentarDeNovo } = useSincronizacao({
     usuario,
     mostrarAviso,
     pausado: excluindoConta,
-    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto },
-    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto }
+    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico },
+    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico }
+  })
+
+  // Histórico de alterações: compara a lista de antes com a de agora.
+  // Mudanças que vieram da nuvem (outro aparelho) não entram: já foram
+  // registradas lá, por quem fez.
+  const transacoesAnteriores = useRef(null)
+
+  useEffect(() => {
+    if (!sincronizado) {
+      transacoesAnteriores.current = null
+      return
+    }
+
+    if (transacoesAnteriores.current === null) {
+      transacoesAnteriores.current = transacoes
+      remotoAplicado.current = false
+      return
+    }
+
+    if (transacoesAnteriores.current === transacoes) {
+      return
+    }
+
+    const antes = transacoesAnteriores.current
+    transacoesAnteriores.current = transacoes
+
+    if (remotoAplicado.current) {
+      remotoAplicado.current = false
+      return
+    }
+
+    const novas = diferencas(antes, transacoes, Date.now(), novoId)
+
+    if (novas.length > 0) {
+      setHistorico((atual) => adicionarEntradas(limparHistorico(atual), novas, Date.now()))
+    }
+  }, [transacoes, sincronizado])
+
+  // Cópias automáticas na nuvem (uma por mês)
+  const copiasNuvem = useBackupNuvem({
+    usuario,
+    sincronizado,
+    pausado: excluindoConta,
+    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, dividas, contas, transferencias, metaGasto }
   })
 
 
@@ -275,8 +324,8 @@ function App() {
 
   // Avisos (vencimentos, lembretes, orçamento, novidades) e quantos faltam ler
   const avisos = useMemo(
-    () => gerarAvisos({ transacoes: visiveis, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas, metaGasto }),
-    [visiveis, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas, metaGasto]
+    () => gerarAvisos({ transacoes: visiveis, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas, metaGasto, ultimoBackup: ultimoBackup > 0 ? ultimoBackup : NaN }),
+    [visiveis, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas, metaGasto, ultimoBackup]
   )
 
   const lidosSet = useMemo(() => new Set(avisosLidos), [avisosLidos])
@@ -1066,7 +1115,35 @@ function App() {
 
   function exportarBackup() {
     baixarBackup({ transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, dividas, contas, transferencias, metaGasto })
+    setUltimoBackup(Date.now())
     mostrarAviso("Backup exportado")
+  }
+
+  async function criarCopiaNuvem() {
+    try {
+      await copiasNuvem.criarAgora()
+      mostrarAviso("Cópia criada na nuvem")
+    } catch (erro) {
+      mostrarAviso(erro?.code === "permission-denied" ? "Publique as regras novas do Firestore para usar as cópias" : (erro?.message || "Não foi possível criar a cópia"), "erro")
+    }
+  }
+
+  async function restaurarCopiaNuvem(id) {
+    try {
+      const texto = await copiasNuvem.conteudoDe(id)
+      await importarBackup(new File([texto], "copia.json", { type: "application/json" }))
+    } catch (erro) {
+      mostrarAviso(erro instanceof Error ? erro.message : "Não foi possível restaurar a cópia", "erro")
+    }
+  }
+
+  function desfazerAtividade(entrada) {
+    if (!podeReverter(entrada, transacoes)) {
+      return
+    }
+
+    setTransacoes((atuais) => reverter(atuais, entrada))
+    mostrarAviso(entrada.a === "excluiu" ? "Lançamento trazido de volta" : "Edição desfeita")
   }
 
   async function importarBackup(arquivo) {
@@ -1839,6 +1916,17 @@ function App() {
               onExcluirConta={excluirMinhaConta}
               onExportarBackup={exportarBackup}
               onImportarBackup={importarBackup}
+              copias={
+                <CopiasNuvem
+                  copias={copiasNuvem}
+                  historico={historico}
+                  descrever={descreverAtividade}
+                  podeReverter={(e) => podeReverter(e, transacoes)}
+                  onCriar={criarCopiaNuvem}
+                  onRestaurar={restaurarCopiaNuvem}
+                  onReverter={desfazerAtividade}
+                />
+              }
             />
           )}
 

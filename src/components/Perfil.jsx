@@ -72,7 +72,7 @@ function Perfil({
   usuario, versao, dados, foto, onTrocarFoto, onRemoverFoto,
   modoEscuro, onModoEscuro, iniciarPrivado, onIniciarPrivado, modoLeve, onModoLeve, estiloMenu, onEstiloMenu, bloqueio, onAviso,
   onSalvarNome, onEnviarRedefinicao, onSair, onExcluirConta,
-  onExportarBackup, onImportarBackup
+  onExportarBackup, onImportarBackup, copias
 }) {
 
   const inputFoto = useRef(null)
@@ -281,6 +281,8 @@ function Perfil({
       </div>
 
       <Backup onExportar={onExportarBackup} onImportar={onImportarBackup} />
+
+      {copias}
 
       {bloqueio && <BloqueioConfig b={bloqueio} onAviso={onAviso} />}
 

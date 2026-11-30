@@ -11,6 +11,7 @@ import { nomeCategoria } from "./categorias"
 import { gastoDaCategoria, statusOrcamento } from "./orcamentos"
 import { diasParaVencer, estaQuitada, saldoDivida } from "./dividas"
 import { gastoDoMes, statusMeta } from "./metaGeral"
+import { backupManualAtrasado } from "./backupNuvem"
 import { NOVIDADES } from "../novidades"
 
 const DIAS_DE_ANTECEDENCIA = 3
@@ -37,7 +38,7 @@ export function limparAvisosLidos(bruto) {
 }
 
 // [{ id, nivel: "urgente"|"alerta"|"info", tipo, titulo, texto, destino, ordem }]
-export function gerarAvisos({ transacoes, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas = [], metaGasto = 0 }, hoje = new Date()) {
+export function gerarAvisos({ transacoes, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas = [], metaGasto = 0, ultimoBackup = NaN }, hoje = new Date()) {
 
   const avisos = []
   const pagas = new Set(faturasPagas)
@@ -223,6 +224,19 @@ export function gerarAvisos({ transacoes, recorrentes, cartoes, faturasPagas, or
       texto: `No ritmo atual, a previsão para o fim do mês é de ${brl(previsao.saldoPrevisto)}.`,
       destino: "inicio",
       ordem: 30
+    })
+  }
+
+  // ----- Backup em arquivo -----
+  if (backupManualAtrasado(ultimoBackup, hoje.getTime(), transacoes.length)) {
+    avisos.push({
+      id: `backup-${mes}`,
+      nivel: "info",
+      tipo: "backup",
+      titulo: "Hora de baixar um backup",
+      texto: "Faz mais de um mês que você não baixa uma cópia dos seus dados. Em Perfil > Backup, toque em Exportar backup.",
+      destino: "perfil",
+      ordem: 40
     })
   }
 

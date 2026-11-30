@@ -12,7 +12,8 @@ const ICONES = {
 const DESTINOS = {
   planejar: "Abrir Planejar",
   graficos: "Ver orçamentos",
-  inicio: "Ver previsão"
+  inicio: "Ver previsão",
+  perfil: "Abrir Perfil"
 }
 
 function Cartao({ aviso, lido, onMarcar, onAbrir }) {
