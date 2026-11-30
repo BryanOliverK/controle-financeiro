@@ -4,6 +4,7 @@ import { infoCartao } from "../utils/cartoes"
 import { infoConta } from "../utils/contas"
 import { brl } from "../utils/formatar"
 import { limparEtiquetas } from "../utils/etiquetas"
+import { nomeIr } from "../utils/ir"
 
 // Uma linha da lista. Se receber onEditar/onExcluir, mostra os botões
 // (transações de caixinha não podem ser editadas aqui).
@@ -52,8 +53,13 @@ function Transacao({ transacao, onEditar, onExcluir, onEtiqueta }) {
                     })}
                 </p>
 
-                {etiquetas.length > 0 && (
+                {(etiquetas.length > 0 || (tipo === "saida" && nomeIr(transacao.ir))) && (
                     <p className="etq-linha">
+                        {tipo === "saida" && nomeIr(transacao.ir) && (
+                            <span className="etq-chip ir-chip" title={`Imposto de renda: ${nomeIr(transacao.ir)}`}>
+                                IR · {nomeIr(transacao.ir)}
+                            </span>
+                        )}
                         {etiquetas.map((e) => (
                             onEtiqueta ? (
                                 <button

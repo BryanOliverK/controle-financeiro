@@ -5,13 +5,14 @@
 // aparece em todos os aparelhos.
 
 import { brl } from "./formatar"
+import { nomeIr } from "./ir"
 
 export const MAX_ENTRADAS = 120
 export const DIAS_GUARDADOS = 60
 const LIMITE_INDIVIDUAL = 6 // acima disso (importar, limpar...) vira uma linha só
 const DIA_MS = 24 * 60 * 60 * 1000
 
-const CAMPOS = ["descricao", "valor", "tipo", "categoria", "data", "oculta", "etiquetas", "contaId", "cartaoId"]
+const CAMPOS = ["descricao", "valor", "tipo", "categoria", "data", "oculta", "etiquetas", "ir", "contaId", "cartaoId"]
 
 const NOMES_CAMPOS = {
   descricao: "descrição",
@@ -21,6 +22,7 @@ const NOMES_CAMPOS = {
   data: "data",
   oculta: "visibilidade",
   etiquetas: "etiquetas",
+  ir: "imposto de renda",
   contaId: "conta",
   cartaoId: "cartão"
 }
@@ -190,6 +192,7 @@ function textoDoValor(campo, v) {
     return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString("pt-BR")
   }
   if (campo === "tipo") return v === "entrada" ? "entrada" : "saída"
+  if (campo === "ir") return v === "" ? "não dedutível" : nomeIr(v) || String(v)
   if (campo === "etiquetas") return v === "" ? "nenhuma" : String(v).split(",").map((x) => "#" + x).join(" ")
   return v === "" ? "vazio" : String(v)
 }

@@ -53,6 +53,7 @@ import { MAX_PARCELAS, gerarParcelas } from './utils/parcelas'
 import { gerarAvisos, limparAvisosLidos } from './utils/avisos'
 import { calcularPrevisao } from './utils/previsao'
 import { contarEtiquetas, limparEtiquetas } from './utils/etiquetas'
+import { limparIr } from './utils/ir'
 import {
   agruparPorData,
   calcularResumo,
@@ -119,7 +120,8 @@ const CARREGAR = {
   Orcamentos: () => import('./components/Orcamentos'),
   MetaGeral: () => import('./components/MetaGeral'),
   ResumoAnual: () => import('./components/ResumoAnual'),
-  Recorrentes: () => import('./components/Recorrentes')
+  Recorrentes: () => import('./components/Recorrentes'),
+  Relatorios: () => import('./components/Relatorios')
 }
 
 const Avisos = lazy(CARREGAR.Avisos)
@@ -138,10 +140,11 @@ const Orcamentos = lazy(CARREGAR.Orcamentos)
 const MetaGeral = lazy(CARREGAR.MetaGeral)
 const ResumoAnual = lazy(CARREGAR.ResumoAnual)
 const Recorrentes = lazy(CARREGAR.Recorrentes)
+const Relatorios = lazy(CARREGAR.Relatorios)
 
 const FORM_VAZIO = {
   descricao: "", valor: "", tipo: "", categoria: "", data: "",
-  repetir: false, parcelar: false, parcelas: "2", cartaoId: "", contaId: "", etiquetas: []
+  repetir: false, parcelar: false, parcelas: "2", cartaoId: "", contaId: "", etiquetas: [], ir: ""
 }
 
 const ABAS = [
@@ -151,6 +154,7 @@ const ABAS = [
   { id: "caixinhas", icone: "caixinha", nome: "Caixinhas", grupo: "dinheiro" },
   { id: "contas", icone: "carteira", nome: "Contas", grupo: "dinheiro" },
   { id: "planejar", icone: "calendario", nome: "Planejar", grupo: "dinheiro" },
+  { id: "relatorios", icone: "documento", nome: "Relatórios", grupo: "dinheiro" },
   { id: "avisos", icone: "sino", nome: "Avisos", grupo: "acoes" },
   { id: "nova", icone: "adicionar", nome: "Adicionar", grupo: "acoes", destaque: true },
   { id: "perfil", icone: "perfil", nome: "Perfil", grupo: "conta", rodape: true }
@@ -486,6 +490,12 @@ function App() {
           delete atualizada.etiquetas
         }
 
+        if (form.tipo === "saida" && limparIr(form.ir)) {
+          atualizada.ir = form.ir
+        } else {
+          delete atualizada.ir
+        }
+
         return atualizada
       }))
 
@@ -503,6 +513,7 @@ function App() {
         ...(form.tipo === "saida" && form.cartaoId ? { cartaoId: form.cartaoId } : {}),
         ...(form.contaId ? { contaId: form.contaId } : {}),
         ...(limparEtiquetas(form.etiquetas).length > 0 ? { etiquetas: limparEtiquetas(form.etiquetas) } : {}),
+        ...(form.tipo === "saida" && limparIr(form.ir) ? { ir: form.ir } : {}),
         data: dataParaIso(form.data)
       }
 
@@ -619,7 +630,8 @@ function App() {
       parcelas: "2",
       cartaoId: transacao.cartaoId && infoCartao(transacao.cartaoId) ? transacao.cartaoId : "",
       contaId: transacao.contaId && infoConta(transacao.contaId) ? transacao.contaId : "",
-      etiquetas: limparEtiquetas(transacao.etiquetas)
+      etiquetas: limparEtiquetas(transacao.etiquetas),
+      ir: limparIr(transacao.ir)
     })
 
     setEditandoId(id)
@@ -1678,7 +1690,7 @@ function App() {
           </div>
         )}
 
-        {!["nova", "caixinhas", "contas", "planejar", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
+        {!["nova", "caixinhas", "contas", "planejar", "relatorios", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
           <div className="barra-mes">
             <select
               value={mesAtivo}
@@ -2001,6 +2013,10 @@ function App() {
               onMarcar={marcarAvisosLidos}
               onAbrir={mudarAba}
             />
+          )}
+
+          {aba === "relatorios" && (
+            <Relatorios transacoes={visiveis} onAviso={mostrarAviso} />
           )}
 
           {aba === "planejar" && (

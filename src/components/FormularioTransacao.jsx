@@ -7,6 +7,7 @@ import { MAX_PARCELAS, dividirEmParcelas } from "../utils/parcelas"
 import { LIMITE_DESCRICAO } from "../utils/validacao"
 import { sugestoesDescricao } from "../utils/rapido"
 import { infoCategoria } from "../utils/categorias"
+import { TIPOS_IR } from "../utils/ir"
 
 const TIPOS = [
   { valor: "entrada", nome: "Entrada", icone: "setaEntrada" },
@@ -181,6 +182,24 @@ function FormularioTransacao({ form, editando, cartoes = [], contas = [], histor
           usadas={etiquetasUsadas}
           onChange={(lista) => onAlterar("etiquetas", lista)}
         />
+
+        {form.tipo === "saida" && (
+          <div className="campo-cartao">
+            <label className="campo-rotulo" htmlFor="campo-ir">Imposto de renda</label>
+
+            <select
+              id="campo-ir"
+              value={form.ir || ""}
+              onChange={(e) => onAlterar("ir", e.target.value)}
+            >
+              <option value="">Não dedutível</option>
+
+              {TIPOS_IR.map((t) => (
+                <option key={t.id} value={t.id}>{t.nome}</option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {contas.length > 0 && (
           <div className="campo-cartao">

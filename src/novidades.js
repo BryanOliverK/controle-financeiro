@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.23.0",
+    titulo: "Relatórios e imposto de renda",
+    itens: [
+      "Nova tela Relatórios: resumo do mês ou do ano, com PDF detalhado e PDF do resumo anual",
+      "Ao lançar uma saída, marque se ela é dedutível no imposto de renda (saúde, educação, previdência, pensão)",
+      "O resumo de imposto de renda do ano reúne o que você marcou, em PDF ou planilha CSV, para levar ao contador",
+      "O CSV de transações ganhou a coluna Imposto de renda"
+    ]
+  },
+  {
     versao: "1.22.0",
     titulo: "Aparelhos conectados e mais novidades nos Avisos",
     itens: [

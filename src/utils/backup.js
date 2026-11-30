@@ -1,4 +1,5 @@
 import { limparEtiquetas } from "./etiquetas"
+import { limparIr } from "./ir"
 import { hojeLocal } from "./formatar"
 import { limparCartoes, limparFaturasPagas } from "./cartoes"
 import { limparCategoriasExtras } from "./categorias"
@@ -123,6 +124,10 @@ function limparTransacao(t) {
 
   if (etiquetas.length > 0) {
     limpa.etiquetas = etiquetas
+  }
+
+  if (t.tipo === "saida" && limparIr(t.ir)) {
+    limpa.ir = t.ir
   }
 
   return limpa
