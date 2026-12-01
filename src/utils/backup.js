@@ -1,5 +1,6 @@
 import { limparEtiquetas } from "./etiquetas"
 import { limparIr } from "./ir"
+import { limparCliente, limparNegocio } from "./negocio"
 import { hojeLocal } from "./formatar"
 import { limparCartoes, limparFaturasPagas } from "./cartoes"
 import { limparCategoriasExtras } from "./categorias"
@@ -112,6 +113,16 @@ function limparTransacao(t) {
     limpa.oculta = true
   }
 
+  if (t.perfil === "negocio") {
+    limpa.perfil = "negocio"
+
+    const cliente = limparCliente(t.cliente)
+
+    if (cliente && t.tipo === "entrada") {
+      limpa.cliente = cliente
+    }
+  }
+
   if (typeof t.cartaoId === "string" && t.cartaoId !== "") {
     limpa.cartaoId = t.cartaoId
   }
@@ -135,6 +146,8 @@ function limparTransacao(t) {
 
 function limparRecorrente(r) {
   return {
+    ...(r.perfil === "negocio" ? { perfil: "negocio" } : {}),
+    ...(r.perfil === "negocio" && limparCliente(r.cliente) ? { cliente: limparCliente(r.cliente) } : {}),
     ...(typeof r.cartaoId === "string" && r.cartaoId !== "" ? { cartaoId: r.cartaoId } : {}),
     ...(typeof r.contaId === "string" && r.contaId !== "" ? { contaId: r.contaId } : {}),
     ...(limparEtiquetas(r.etiquetas).length > 0 ? { etiquetas: limparEtiquetas(r.etiquetas) } : {}),

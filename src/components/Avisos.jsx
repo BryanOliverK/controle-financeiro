@@ -6,14 +6,16 @@ const ICONES = {
   compromisso: "calendario",
   orcamento: "alvo",
   previsao: "graficos",
-  novidade: "estrela"
+  novidade: "estrela",
+  negocio: "carteira"
 }
 
 const DESTINOS = {
   planejar: "Abrir Planejar",
   graficos: "Ver orçamentos",
   inicio: "Ver previsão",
-  perfil: "Abrir Perfil"
+  perfil: "Abrir Perfil",
+  negocio: "Abrir Meu negócio"
 }
 
 function Cartao({ aviso, lido, onMarcar, onAbrir }) {

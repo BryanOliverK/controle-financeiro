@@ -39,7 +39,7 @@ export function limparAvisosLidos(bruto) {
 }
 
 // [{ id, nivel: "urgente"|"alerta"|"info", tipo, titulo, texto, destino, ordem }]
-export function gerarAvisos({ transacoes, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas = [], metaGasto = 0, ultimoBackup = NaN }, hoje = new Date()) {
+export function gerarAvisos({ transacoes, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas = [], metaGasto = 0, ultimoBackup = NaN, extras = [] }, hoje = new Date()) {
 
   const avisos = []
   const pagas = new Set(faturasPagas)
@@ -253,6 +253,8 @@ export function gerarAvisos({ transacoes, recorrentes, cartoes, faturasPagas, or
       ordem: 1000 + i
     })
   })
+
+  avisos.push(...extras)
 
   return avisos.sort((a, b) => RANK[a.nivel] - RANK[b.nivel] || a.ordem - b.ordem)
 }

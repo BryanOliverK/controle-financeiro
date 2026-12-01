@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.25.0",
+    titulo: "Modo empreendedor (MEI e autônomo)",
+    itens: [
+      "Seletor Pessoal / Meu negócio no topo: cada perfil tem os seus lançamentos, gráficos e relatórios",
+      "No perfil do negócio: categorias próprias (vendas, serviços, fornecedores, impostos...) e o campo Cliente nas entradas",
+      "Nova tela Meu negócio: faturamento do ano contra o limite do MEI (editável), receita por cliente e lucro real mês a mês",
+      "Avisos do DAS mensal (valor e dia editáveis) e quando o faturamento chegar perto do limite"
+    ]
+  },
+  {
     versao: "1.24.0",
     titulo: "Meu futuro: planejador de vida",
     itens: [

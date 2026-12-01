@@ -1,3 +1,4 @@
+import { LIMITE_CLIENTE } from "../utils/negocio"
 import { useState } from "react"
 import Icone from "./Icone"
 import CampoEtiquetas from "./CampoEtiquetas"
@@ -16,7 +17,7 @@ const TIPOS = [
 
 // Formulário de nova transação / edição. Os campos ficam no App (prop "form"),
 // assim o que foi digitado não se perde ao trocar de aba.
-function FormularioTransacao({ form, editando, cartoes = [], contas = [], historico = [], etiquetasUsadas = [], onAlterar, onSalvar, onCancelar }) {
+function FormularioTransacao({ form, editando, cartoes = [], contas = [], historico = [], etiquetasUsadas = [], negocio = false, clientes = [], onAlterar, onSalvar, onCancelar }) {
 
   const [focado, setFocado] = useState(false)
   const [ativa, setAtiva] = useState(-1)
@@ -55,7 +56,7 @@ function FormularioTransacao({ form, editando, cartoes = [], contas = [], histor
   const categorias = categoriasPara(form.tipo)
   const diaDoMes = Number((form.data || hojeLocal()).split("-")[2])
 
-  const podeParcelar = !editando && form.tipo === "saida"
+  const podeParcelar = !negocio && !editando && form.tipo === "saida"
   const quantidade = Math.floor(Number(form.parcelas))
   const valorTotal = Number(form.valor)
 
@@ -183,7 +184,28 @@ function FormularioTransacao({ form, editando, cartoes = [], contas = [], histor
           onChange={(lista) => onAlterar("etiquetas", lista)}
         />
 
-        {form.tipo === "saida" && (
+        {negocio && form.tipo === "entrada" && (
+          <div className="campo-cartao">
+            <label className="campo-rotulo" htmlFor="campo-cliente">Cliente (opcional)</label>
+
+            <input
+              id="campo-cliente"
+              type="text"
+              list="lista-clientes"
+              maxLength={LIMITE_CLIENTE}
+              autoComplete="off"
+              placeholder="Quem pagou"
+              value={form.cliente || ""}
+              onChange={(e) => onAlterar("cliente", e.target.value)}
+            />
+
+            <datalist id="lista-clientes">
+              {clientes.map((c) => <option key={c} value={c} />)}
+            </datalist>
+          </div>
+        )}
+
+        {!negocio && form.tipo === "saida" && (
           <div className="campo-cartao">
             <label className="campo-rotulo" htmlFor="campo-ir">Imposto de renda</label>
 

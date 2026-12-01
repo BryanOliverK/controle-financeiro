@@ -1,3 +1,4 @@
+import { limparNegocio } from '../utils/negocio'
 import { useEffect, useRef, useState } from 'react'
 import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 
@@ -32,8 +33,8 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
   const remotoAplicado = useRef(false)
   const avisouErro = useRef(false)
 
-  const { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios } = dados
-  const { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos, setCenarios } = alterar
+  const { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios, negocio } = dados
+  const { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos, setCenarios, setNegocio } = alterar
 
   // Sem login: volta a "não sincronizado"
   useEffect(() => {
@@ -99,6 +100,7 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
     const historicoRemoto = limparHistorico(dados.historico)
     const aparelhosRemoto = limparAparelhos(dados.aparelhos)
     const cenariosRemoto = limparCenarios(dados.cenarios)
+    const negocioRemoto = limparNegocio(dados.negocio)
 
     const chave = JSON.stringify({
       transacoes: remotasT,
@@ -118,7 +120,8 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
       metaGasto: metaRemoto,
       historico: historicoRemoto,
       aparelhos: aparelhosRemoto,
-      cenarios: cenariosRemoto
+      cenarios: cenariosRemoto,
+      negocio: negocioRemoto
     })
 
     if (chave !== ultimoRemoto.current) {
@@ -189,6 +192,10 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
       setCenarios((locais) =>
         primeiraVez ? limparCenarios([...cenariosRemoto, ...locais]) : cenariosRemoto
       )
+
+      setNegocio((locais) =>
+        primeiraVez && !dados.negocio ? limparNegocio(locais) : negocioRemoto
+      )
     }
 
     localStorage.setItem(chaveMigracao, "1")
@@ -231,7 +238,8 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
       metaGasto: limparMeta(metaGasto),
       historico,
       aparelhos,
-      cenarios
+      cenarios,
+      negocio: limparNegocio(negocio)
     }))
 
     const chave = JSON.stringify(dados)
@@ -267,7 +275,7 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
       })
       .finally(() => setEmVoo((n) => Math.max(0, n - 1)))
 
-  }, [usuario, sincronizado, transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios, pausado, tentativa])
+  }, [usuario, sincronizado, transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios, negocio, pausado, tentativa])
 
   // Tentar de novo: manda tudo outra vez e volta a escutar a nuvem
   function tentarDeNovo() {

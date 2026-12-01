@@ -1,10 +1,13 @@
 import { limparEtiquetas } from "./etiquetas"
 import { celulaCSV } from "./formatar"
 import { nomeIr } from "./ir"
+import { limparCliente } from "./negocio"
 
 // Monta o CSV (separador ";" e BOM para o Excel abrir com acentos) e baixa.
 export function baixarCSV(transacoes, nomeArquivo) {
-  const cabecalho = ["Data", "Descrição", "Tipo", "Categoria", "Valor", "Etiquetas", "Imposto de renda"]
+  // A coluna "Cliente" só aparece quando há lançamento com cliente (modo empreendedor)
+  const comCliente = transacoes.some((t) => limparCliente(t.cliente))
+  const cabecalho = ["Data", "Descrição", "Tipo", "Categoria", "Valor", "Etiquetas", "Imposto de renda", ...(comCliente ? ["Cliente"] : [])]
 
   const linhas = transacoes.map((t) => [
     new Date(t.data).toLocaleDateString("pt-BR"),
@@ -13,7 +16,8 @@ export function baixarCSV(transacoes, nomeArquivo) {
     t.categoria || "",
     t.valor.toFixed(2).replace(".", ","),
     limparEtiquetas(t.etiquetas).join(", "),
-    nomeIr(t.ir)
+    nomeIr(t.ir),
+    ...(comCliente ? [celulaCSV(limparCliente(t.cliente))] : [])
   ])
 
   const csv = "﻿" + [cabecalho, ...linhas]

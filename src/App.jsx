@@ -37,9 +37,19 @@ import {
   categoriaCompativel,
   nomeCategoria,
   novaChaveCategoria,
+  definirPerfilCategorias,
   registrarCategorias,
   todasCategorias
 } from './utils/categorias'
+import {
+  NEGOCIO_PADRAO,
+  avisosDoNegocio,
+  clientesUsados,
+  limparCliente,
+  limparNegocio,
+  limparPerfil,
+  perfilDe
+} from './utils/negocio'
 import { semCartao, semOculta } from './utils/historico'
 import { chaveFatura, infoCartao, limparFaturasPagas, registrarCartoes } from './utils/cartoes'
 import { listarCompromissos } from './utils/compromissos'
@@ -123,7 +133,8 @@ const CARREGAR = {
   ResumoAnual: () => import('./components/ResumoAnual'),
   Recorrentes: () => import('./components/Recorrentes'),
   Relatorios: () => import('./components/Relatorios'),
-  Planejador: () => import('./components/Planejador')
+  Planejador: () => import('./components/Planejador'),
+  Negocio: () => import('./components/Negocio')
 }
 
 const Avisos = lazy(CARREGAR.Avisos)
@@ -144,21 +155,23 @@ const ResumoAnual = lazy(CARREGAR.ResumoAnual)
 const Recorrentes = lazy(CARREGAR.Recorrentes)
 const Relatorios = lazy(CARREGAR.Relatorios)
 const Planejador = lazy(CARREGAR.Planejador)
+const Negocio = lazy(CARREGAR.Negocio)
 
 const FORM_VAZIO = {
   descricao: "", valor: "", tipo: "", categoria: "", data: "",
-  repetir: false, parcelar: false, parcelas: "2", cartaoId: "", contaId: "", etiquetas: [], ir: ""
+  repetir: false, parcelar: false, parcelas: "2", cartaoId: "", contaId: "", etiquetas: [], ir: "", cliente: ""
 }
 
 const ABAS = [
   { id: "inicio", icone: "inicio", nome: "Início", grupo: "principal" },
   { id: "transacoes", icone: "trocar", nome: "Transações", grupo: "principal" },
   { id: "graficos", icone: "graficos", nome: "Gráficos", grupo: "principal" },
-  { id: "caixinhas", icone: "caixinha", nome: "Caixinhas", grupo: "dinheiro" },
-  { id: "contas", icone: "carteira", nome: "Contas", grupo: "dinheiro" },
-  { id: "planejar", icone: "calendario", nome: "Planejar", grupo: "dinheiro" },
+  { id: "caixinhas", icone: "caixinha", nome: "Caixinhas", grupo: "dinheiro", so: "pessoal" },
+  { id: "contas", icone: "carteira", nome: "Contas", grupo: "dinheiro", so: "pessoal" },
+  { id: "planejar", icone: "calendario", nome: "Planejar", grupo: "dinheiro", so: "pessoal" },
   { id: "relatorios", icone: "documento", nome: "Relatórios", grupo: "dinheiro" },
-  { id: "futuro", icone: "alvo", nome: "Meu futuro", grupo: "dinheiro" },
+  { id: "futuro", icone: "alvo", nome: "Meu futuro", grupo: "dinheiro", so: "pessoal" },
+  { id: "negocio", icone: "trabalho", nome: "Meu negócio", grupo: "dinheiro", so: "negocio" },
   { id: "avisos", icone: "sino", nome: "Avisos", grupo: "acoes" },
   { id: "nova", icone: "adicionar", nome: "Adicionar", grupo: "acoes", destaque: true },
   { id: "perfil", icone: "perfil", nome: "Perfil", grupo: "conta", rodape: true }
@@ -208,11 +221,16 @@ function App() {
   const [aparelhos, setAparelhos] = useLocalStorage("aparelhos", [])
   const [cenarios, setCenarios] = useLocalStorage("cenarios", [])
   const [ultimoBackup, setUltimoBackup] = useLocalStorage("ultimoBackup", 0)
+  const [perfilSalvo, setPerfilAtivo] = useLocalStorage("perfilAtivo", "pessoal")
+  const [negocioSalvo, setNegocio] = useLocalStorage("negocio", NEGOCIO_PADRAO)
+  const perfil = limparPerfil(perfilSalvo)
+  const negocio = useMemo(() => limparNegocio(negocioSalvo), [negocioSalvo])
   const [modoEscuro, setModoEscuro] = useLocalStorage("modoEscuro", false)
   const [boasVindasVistas, setBoasVindasVistas] = useLocalStorage("boasVindasVistas", false)
 
   // As categorias do usuário precisam estar registradas antes de a tela desenhar
   registrarCategorias(categoriasExtras)
+  definirPerfilCategorias(perfil)
   registrarCartoes(cartoes)
   registrarContas(contas)
 
@@ -240,8 +258,8 @@ function App() {
     usuario,
     mostrarAviso,
     pausado: excluindoConta,
-    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios },
-    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos, setCenarios }
+    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios, negocio },
+    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos, setCenarios, setNegocio }
   })
 
   // Aparelhos conectados (e saída remota)
@@ -323,32 +341,46 @@ function App() {
   // Valores calculados
 
   // Transações ocultas (limpar histórico) ficam guardadas, mas fora de listas e totais
-  const visiveis = useMemo(() => transacoes.filter((t) => !t.oculta), [transacoes])
+  // O perfil aberto (Pessoal ou Meu negócio) decide o que aparece em listas, totais e gráficos
+  const pessoais = useMemo(() => transacoes.filter((t) => !t.oculta && perfilDe(t) === "pessoal"), [transacoes])
+  const visiveis = useMemo(
+    () => perfil === "negocio" ? transacoes.filter((t) => !t.oculta && perfilDe(t) === "negocio") : pessoais,
+    [transacoes, perfil, pessoais]
+  )
+  const recorrentesDoPerfil = useMemo(() => recorrentes.filter((r) => perfilDe(r) === perfil), [recorrentes, perfil])
+  const recorrentesPessoais = useMemo(() => recorrentes.filter((r) => perfilDe(r) === "pessoal"), [recorrentes])
+  const clientes = useMemo(() => clientesUsados(transacoes), [transacoes])
+  const avisosNegocio = useMemo(() => avisosDoNegocio(transacoes, negocio), [transacoes, negocio])
 
   const mesesDisponiveis = useMemo(() => listarMeses(visiveis), [visiveis])
 
   // Previsão do mês e compromissos futuros
   const previsao = useMemo(
-    () => calcularPrevisao(visiveis, recorrentes),
-    [visiveis, recorrentes]
+    () => calcularPrevisao(visiveis, recorrentesDoPerfil),
+    [visiveis, recorrentesDoPerfil]
   )
 
   const compromissos = useMemo(
-    () => listarCompromissos({ transacoes: visiveis, recorrentes, cartoes, faturasPagas }),
-    [visiveis, recorrentes, cartoes, faturasPagas]
+    () => listarCompromissos({ transacoes: visiveis, recorrentes: recorrentesDoPerfil, cartoes: perfil === "negocio" ? [] : cartoes, faturasPagas }),
+    [visiveis, recorrentesDoPerfil, cartoes, faturasPagas, perfil]
+  )
+
+  const previsaoPessoal = useMemo(
+    () => calcularPrevisao(pessoais, recorrentesPessoais),
+    [pessoais, recorrentesPessoais]
   )
 
   // Avisos (vencimentos, lembretes, orçamento, novidades) e quantos faltam ler
   const avisos = useMemo(
-    () => gerarAvisos({ transacoes: visiveis, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas, metaGasto, ultimoBackup: ultimoBackup > 0 ? ultimoBackup : NaN }),
-    [visiveis, recorrentes, cartoes, faturasPagas, orcamentos, previsao, dividas, metaGasto, ultimoBackup]
+    () => gerarAvisos({ transacoes: pessoais, recorrentes: recorrentesPessoais, cartoes, faturasPagas, orcamentos, previsao: previsaoPessoal, dividas, metaGasto, ultimoBackup: ultimoBackup > 0 ? ultimoBackup : NaN, extras: avisosNegocio }),
+    [pessoais, recorrentesPessoais, cartoes, faturasPagas, orcamentos, previsaoPessoal, dividas, metaGasto, ultimoBackup, avisosNegocio]
   )
 
   const lidosSet = useMemo(() => new Set(avisosLidos), [avisosLidos])
 
   const naoLidos = avisos.filter((a) => !lidosSet.has(a.id)).length + (atualizacaoDisponivel ? 1 : 0)
 
-  const abasComSelo = ABAS.map((a) => {
+  const abasComSelo = ABAS.filter((a) => !a.so || a.so === perfil).map((a) => {
     if (a.id === "avisos") return { ...a, selo: naoLidos }
     if (a.id === "perfil") return { ...a, avatar: { foto: foto || usuario?.photoURL || "", iniciais: iniciais(usuario?.displayName, usuario?.email) } }
     return a
@@ -404,6 +436,38 @@ function App() {
   )
 
   // Navegação
+
+  // Troca de perfil: volta ao início se a tela aberta não existe no outro perfil
+  function trocarPerfil(novo) {
+    const p = limparPerfil(novo)
+
+    if (p === perfil) {
+      return
+    }
+
+    setPerfilAtivo(p)
+    setEditandoId(null)
+    setForm(FORM_VAZIO)
+    setMes("todos")
+    setBusca("")
+    setFiltroTipo("todos")
+    setFiltroEtiqueta("")
+
+    const atual = ABAS.find((a) => a.id === aba)
+
+    if (atual?.so && atual.so !== p) {
+      setAba("inicio")
+    }
+  }
+
+  // Avisos do negócio abrem direto no perfil certo
+  function abrirDoAviso(destino) {
+    if (destino === "negocio") {
+      setPerfilAtivo("negocio")
+    }
+
+    mudarAba(destino)
+  }
 
   function mudarAba(id) {
     // Saiu da tela de adicionar no meio de uma edição: cancela a edição
@@ -501,6 +565,12 @@ function App() {
           delete atualizada.ir
         }
 
+        if (perfilDe(t) === "negocio" && form.tipo === "entrada" && limparCliente(form.cliente)) {
+          atualizada.cliente = limparCliente(form.cliente)
+        } else {
+          delete atualizada.cliente
+        }
+
         return atualizada
       }))
 
@@ -518,7 +588,9 @@ function App() {
         ...(form.tipo === "saida" && form.cartaoId ? { cartaoId: form.cartaoId } : {}),
         ...(form.contaId ? { contaId: form.contaId } : {}),
         ...(limparEtiquetas(form.etiquetas).length > 0 ? { etiquetas: limparEtiquetas(form.etiquetas) } : {}),
-        ...(form.tipo === "saida" && limparIr(form.ir) ? { ir: form.ir } : {}),
+        ...(form.tipo === "saida" && limparIr(form.ir) && perfil === "pessoal" ? { ir: form.ir } : {}),
+        ...(perfil === "negocio" ? { perfil: "negocio" } : {}),
+        ...(perfil === "negocio" && form.tipo === "entrada" && limparCliente(form.cliente) ? { cliente: limparCliente(form.cliente) } : {}),
         data: dataParaIso(form.data)
       }
 
@@ -594,6 +666,7 @@ function App() {
       categoria,
       ...(contaId && contas.some((c) => c.id === contaId) ? { contaId } : {}),
       ...(limparEtiquetas(etiquetas).length > 0 ? { etiquetas: limparEtiquetas(etiquetas) } : {}),
+      ...(perfil === "negocio" ? { perfil: "negocio" } : {}),
       data: new Date().toISOString()
     }
 
@@ -636,7 +709,8 @@ function App() {
       cartaoId: transacao.cartaoId && infoCartao(transacao.cartaoId) ? transacao.cartaoId : "",
       contaId: transacao.contaId && infoConta(transacao.contaId) ? transacao.contaId : "",
       etiquetas: limparEtiquetas(transacao.etiquetas),
-      ir: limparIr(transacao.ir)
+      ir: limparIr(transacao.ir),
+      cliente: limparCliente(transacao.cliente)
     })
 
     setEditandoId(id)
@@ -877,6 +951,7 @@ function App() {
       tipo: i.tipo,
       categoria: categoriaCompativel(i.categoria, i.tipo) ? i.categoria : "outros",
       ...(idConta ? { contaId: idConta } : {}),
+      ...(perfil === "negocio" ? { perfil: "negocio" } : {}),
       data: i.data
     }))
 
@@ -1613,7 +1688,7 @@ function App() {
 
   // O que aparece na tela
 
-  const classesApp = ["app", modoEscuro && "modo-escuro", privado && "privado", modoLeve && "modo-leve", entrando && "app-entrada"]
+  const classesApp = ["app", perfil === "negocio" && "perfil-negocio", modoEscuro && "modo-escuro", privado && "privado", modoLeve && "modo-leve", entrando && "app-entrada"]
     .filter(Boolean)
     .join(" ")
 
@@ -1629,6 +1704,26 @@ function App() {
 
         <Header>
           <div className="header-acoes">
+            <div className="seletor-perfil" role="group" aria-label="Perfil">
+              <button
+                type="button"
+                className={perfil === "pessoal" ? "ativo" : ""}
+                aria-pressed={perfil === "pessoal"}
+                onClick={() => trocarPerfil("pessoal")}
+              >
+                Pessoal
+              </button>
+
+              <button
+                type="button"
+                className={perfil === "negocio" ? "ativo" : ""}
+                aria-pressed={perfil === "negocio"}
+                onClick={() => trocarPerfil("negocio")}
+              >
+                Meu negócio
+              </button>
+            </div>
+
             <StatusNuvem
               {...estadoNuvem({ online, enviando, erroEnvio, erroEscuta })}
               onTentar={tentarDeNovo}
@@ -1695,7 +1790,7 @@ function App() {
           </div>
         )}
 
-        {!["nova", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
+        {!["nova", "negocio", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
           <div className="barra-mes">
             <select
               value={mesAtivo}
@@ -2016,7 +2111,15 @@ function App() {
               atualizacaoDisponivel={atualizacaoDisponivel}
               onAtualizar={atualizar}
               onMarcar={marcarAvisosLidos}
-              onAbrir={mudarAba}
+              onAbrir={abrirDoAviso}
+            />
+          )}
+
+          {aba === "negocio" && perfil === "negocio" && (
+            <Negocio
+              transacoes={transacoes}
+              negocio={negocio}
+              onSalvar={(n) => { setNegocio(limparNegocio(n)); mostrarAviso("Configurações do negócio salvas") }}
             />
           )}
 
@@ -2070,8 +2173,10 @@ function App() {
                 etiquetasUsadas={etiquetasUsadas}
                 form={form}
                 editando={editandoId !== null}
-                cartoes={cartoes}
-                contas={contas}
+                cartoes={perfil === "negocio" ? [] : cartoes}
+                contas={perfil === "negocio" ? [] : contas}
+                negocio={perfil === "negocio"}
+                clientes={clientes}
                 onAlterar={alterarCampo}
                 onSalvar={salvarTransacao}
                 onCancelar={cancelarEdicao}
@@ -2079,16 +2184,16 @@ function App() {
 
               <Suspense fallback={null}>
                 <Recorrentes
-                  recorrentes={recorrentes}
+                  recorrentes={recorrentesDoPerfil}
                   onExcluir={excluirRecorrente}
                 />
 
-                <GerenciarCategorias
+                {perfil === "pessoal" && <GerenciarCategorias
                   categorias={categoriasExtras}
                   existentes={todasCategorias().map(([chave, info]) => ({ chave, nome: info.nome }))}
                   onSalvar={salvarCategoria}
                   onExcluir={excluirCategoria}
-                />
+                />}
               </Suspense>
             </>
           )}

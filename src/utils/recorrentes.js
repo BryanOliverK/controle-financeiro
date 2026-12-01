@@ -27,8 +27,10 @@ function dataDoMes(chave, dia) {
 
 // Cria o modelo a partir da transação recém-salva (a primeira já foi lançada,
 // então a próxima é no mês seguinte).
-export function criarRecorrente({ descricao, valor, tipo, categoria, cartaoId, contaId, etiquetas }, dataIso) {
+export function criarRecorrente({ descricao, valor, tipo, categoria, cartaoId, contaId, etiquetas, perfil, cliente }, dataIso) {
   return {
+    ...(perfil === "negocio" ? { perfil } : {}),
+    ...(perfil === "negocio" && cliente ? { cliente } : {}),
     ...(cartaoId ? { cartaoId } : {}),
     ...(contaId ? { contaId } : {}),
     ...(etiquetas && etiquetas.length > 0 ? { etiquetas } : {}),
@@ -68,6 +70,8 @@ export function gerarPendentes(recorrentes, hoje = new Date()) {
         valor: r.valor,
         tipo: r.tipo,
         categoria: r.categoria,
+        ...(r.perfil === "negocio" ? { perfil: "negocio" } : {}),
+        ...(r.perfil === "negocio" && r.cliente ? { cliente: r.cliente } : {}),
         ...(r.cartaoId ? { cartaoId: r.cartaoId } : {}),
         ...(r.contaId ? { contaId: r.contaId } : {}),
         ...(Array.isArray(r.etiquetas) && r.etiquetas.length > 0 ? { etiquetas: r.etiquetas } : {}),

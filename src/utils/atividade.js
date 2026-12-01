@@ -12,7 +12,7 @@ export const DIAS_GUARDADOS = 60
 const LIMITE_INDIVIDUAL = 6 // acima disso (importar, limpar...) vira uma linha só
 const DIA_MS = 24 * 60 * 60 * 1000
 
-const CAMPOS = ["descricao", "valor", "tipo", "categoria", "data", "oculta", "etiquetas", "ir", "contaId", "cartaoId"]
+const CAMPOS = ["descricao", "valor", "tipo", "categoria", "data", "oculta", "etiquetas", "ir", "contaId", "cartaoId", "cliente"]
 
 const NOMES_CAMPOS = {
   descricao: "descrição",
@@ -23,6 +23,7 @@ const NOMES_CAMPOS = {
   oculta: "visibilidade",
   etiquetas: "etiquetas",
   ir: "imposto de renda",
+  cliente: "cliente",
   contaId: "conta",
   cartaoId: "cartão"
 }

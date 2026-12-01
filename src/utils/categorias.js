@@ -13,6 +13,25 @@ export const CATEGORIAS = {
   outros: { nome: "Outros", icone: "outros", cor: "#94a3b8", tipo: "ambos" }
 }
 
+// Categorias do perfil "Meu negócio" (modo empreendedor). As chaves começam com
+// "n_" para não se misturar com as pessoais; "outros" vale nos dois perfis.
+export const CATEGORIAS_NEGOCIO = {
+  n_vendas: { nome: "Vendas", icone: "compras", cor: "#22c55e", tipo: "entrada" },
+  n_servicos: { nome: "Serviços", icone: "trabalho", cor: "#14b8a6", tipo: "entrada" },
+  n_fornecedores: { nome: "Fornecedores", icone: "transporte", cor: "#f59e0b", tipo: "saida" },
+  n_impostos: { nome: "Impostos e taxas", icone: "moeda", cor: "#ef4444", tipo: "saida" },
+  n_ferramentas: { nome: "Ferramentas", icone: "celular", cor: "#6366f1", tipo: "saida" },
+  n_marketing: { nome: "Marketing", icone: "alvo", cor: "#ec4899", tipo: "saida" },
+  outros: CATEGORIAS.outros
+}
+
+// Perfil aberto agora: decide quais categorias aparecem para escolher
+let perfilCategorias = "pessoal"
+
+export function definirPerfilCategorias(perfil) {
+  perfilCategorias = perfil === "negocio" ? "negocio" : "pessoal"
+}
+
 // "caixinha" é criada pelo próprio app, o usuário não escolhe no formulário
 const CAIXINHA = { nome: "Caixinha", icone: "caixinha", cor: "#94a3b8" }
 
@@ -81,6 +100,10 @@ export function registrarCategorias(lista) {
 
 // Todas as categorias (as do app + as do usuário): [[chave, info], ...]
 export function todasCategorias() {
+  if (perfilCategorias === "negocio") {
+    return Object.entries(CATEGORIAS_NEGOCIO)
+  }
+
   return [...Object.entries(CATEGORIAS), ...Object.entries(extras)]
 }
 
@@ -89,7 +112,7 @@ export function infoCategoria(chave) {
     return CAIXINHA
   }
 
-  return CATEGORIAS[chave] || extras[chave] || null
+  return CATEGORIAS[chave] || CATEGORIAS_NEGOCIO[chave] || extras[chave] || null
 }
 
 export function nomeCategoria(chave) {
@@ -97,7 +120,7 @@ export function nomeCategoria(chave) {
 }
 
 export function categoriaCompativel(chave, tipo) {
-  const info = CATEGORIAS[chave] || extras[chave]
+  const info = todasCategorias().find(([k]) => k === chave)?.[1]
 
   if (!info) {
     return false
