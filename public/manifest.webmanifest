@@ -2,6 +2,7 @@
   "name": "Controle Financeiro",
   "short_name": "Finanças",
   "description": "Organize suas finanças de forma simples.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,6 +10,10 @@
   "background_color": "#f2f4f3",
   "theme_color": "#12342d",
   "lang": "pt-BR",
+  "categories": ["finance", "productivity"],
+  "shortcuts": [
+    { "name": "Adicionar transação", "short_name": "Adicionar", "url": "./?atalho=nova", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

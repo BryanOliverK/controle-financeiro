@@ -856,3 +856,41 @@
 }
 
 .neg-clientes small { color: var(--text-muted); font-size: 12px; }
+
+/* ===== Instalar o app ===== */
+
+.instalar-botao {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--brand);
+  color: var(--on-brand);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.instalar-link {
+  display: block;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.instalar-passos {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}

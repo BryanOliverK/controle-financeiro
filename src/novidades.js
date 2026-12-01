@@ -4,6 +4,15 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.26.0",
+    titulo: "Instalar o app",
+    itens: [
+      "Novo bloco Instalar o app no Perfil, com botão de instalar e passo a passo para iPhone, Android e computador",
+      "Atalho no ícone do app instalado: Adicionar transação",
+      "O app instalado abre em tela cheia e funciona sem internet"
+    ]
+  },
+  {
     versao: "1.25.0",
     titulo: "Modo empreendedor (MEI e autônomo)",
     itens: [

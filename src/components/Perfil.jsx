@@ -72,7 +72,7 @@ function Perfil({
   usuario, versao, dados, foto, onTrocarFoto, onRemoverFoto,
   modoEscuro, onModoEscuro, iniciarPrivado, onIniciarPrivado, modoLeve, onModoLeve, estiloMenu, onEstiloMenu, bloqueio, onAviso,
   onSalvarNome, onEnviarRedefinicao, onSair, onExcluirConta,
-  onExportarBackup, onImportarBackup, copias, aparelhos
+  onExportarBackup, onImportarBackup, copias, aparelhos, instalar
 }) {
 
   const inputFoto = useRef(null)
@@ -216,6 +216,8 @@ function Perfil({
           {mensagem.texto}
         </p>
       )}
+
+      {instalar}
 
       <div className="perfil-bloco">
         <h3>Preferências</h3>

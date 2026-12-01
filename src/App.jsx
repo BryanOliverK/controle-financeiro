@@ -4,6 +4,7 @@ import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Resumo from './components/Resumo'
 import LancamentoRapido from './components/LancamentoRapido'
+import InstalarApp from './components/InstalarApp'
 import MetaCartao from './components/MetaCartao'
 import StatusNuvem from './components/StatusNuvem'
 import TelaBloqueio from './components/TelaBloqueio'
@@ -181,7 +182,14 @@ function App() {
 
   // Estados da tela
 
-  const [aba, setAba] = useState("inicio")
+  const [aba, setAba] = useState(() => {
+    // Atalho do ícone instalado (pressionar e segurar): ./?atalho=nova
+    try {
+      return new URLSearchParams(window.location.search).get("atalho") === "nova" ? "nova" : "inicio"
+    } catch {
+      return "inicio"
+    }
+  })
   const [iniciarPrivado, setIniciarPrivado] = useLocalStorage("iniciarPrivado", true)
   const [privado, setPrivado] = useState(iniciarPrivado)
   const [modoLeve, setModoLeve] = useLocalStorage("modoLeve", preferePoucoMovimento())
@@ -2051,6 +2059,7 @@ function App() {
               onExcluirConta={excluirMinhaConta}
               onExportarBackup={exportarBackup}
               onImportarBackup={importarBackup}
+              instalar={<InstalarApp podeInstalar={podeInstalar} onInstalar={instalar} />}
               aparelhos={
                 <Aparelhos
                   aparelhos={limparAparelhos(aparelhos)}
