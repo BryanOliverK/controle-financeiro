@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ESTILO_MENU_PADRAO, ESTILOS_MENU, dividirBarra, limparEstiloMenu, posicoesMenu } from "./menu"
+import { ESTILO_MENU_PADRAO, ESTILOS_MENU, dividirBarra, limitesDaRoda, limparEstiloMenu, posicaoRoda, posicoesMenu, prenderRoda } from "./menu"
 
 describe("limparEstiloMenu", () => {
   it("aceita os estilos conhecidos", () => {
@@ -78,5 +78,34 @@ describe("dividirBarra", () => {
 
   it("lista vazia", () => {
     expect(dividirBarra([])).toEqual({ esquerda: [], centro: null, direita: [], mais: [] })
+  })
+})
+
+describe("roda do menu", () => {
+  it("o centro tem o maior desvio e o arco diminui para as pontas", () => {
+    const c = posicaoRoda(5, 5)
+    const a = posicaoRoda(4, 5)
+    const b = posicaoRoda(3, 5)
+    expect(c.opacidade).toBe(1)
+    expect(c.dx > a.dx && a.dx > b.dx).toBe(true)
+    expect(posicaoRoda(6, 5).dx).toBe(a.dx)
+  })
+
+  it("só 5 aparecem inteiras; as de fora somem", () => {
+    expect(posicaoRoda(5 + 2, 5).clicavel).toBe(true)
+    expect(posicaoRoda(5 + 3, 5).clicavel).toBe(false)
+    expect(posicaoRoda(5 + 4, 5).opacidade).toBe(0)
+  })
+
+  it("a posição de cima para baixo segue a ordem", () => {
+    expect(posicaoRoda(1, 2).y < posicaoRoda(2, 2).y).toBe(true)
+    expect(posicaoRoda(2, 2).y).toBe(116)
+  })
+
+  it("a roda não sai da lista", () => {
+    expect(prenderRoda(0, 10)).toBe(2)
+    expect(prenderRoda(99, 10)).toBe(7)
+    expect(prenderRoda(3.4, 10)).toBe(3.4)
+    expect(limitesDaRoda(4)).toEqual({ min: 1.5, max: 1.5 })
   })
 })

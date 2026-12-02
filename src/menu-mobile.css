@@ -370,6 +370,50 @@
     display: none;
   }
 
+  /* ----- Estilo "curva" como roda: poucas opções à vista, o resto entra ao rolar ----- */
+
+  .sidebar.estilo-curva .menu-lista .menu-lista-interno.roda {
+    position: relative;
+    display: block;
+    width: 270px;
+    height: var(--roda-h, 290px);
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sidebar.estilo-curva .menu-lista .menu-lista-interno.roda .sidebar-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    transform-origin: left center;
+    /* fechado: tudo recolhe para baixo, junto do botão */
+    transform: translate(0, calc(var(--roda-h, 290px) - 30px)) scale(0.5);
+    opacity: 0;
+    filter: none;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease,
+      background-color 0.3s ease,
+      color 0.3s ease;
+    transition-delay: 0s;
+  }
+
+  .sidebar.estilo-curva.aberto .menu-lista .menu-lista-interno.roda .sidebar-item {
+    transform: translate(var(--dx, 0px), var(--y, 0px)) scale(var(--s, 1));
+    opacity: var(--o, 1);
+    filter: none;
+    transition-delay: 0s;
+  }
+
+  /* Enquanto o dedo arrasta, a roda acompanha na hora */
+  .sidebar.estilo-curva.aberto .menu-lista .menu-lista-interno.roda.arrastando .sidebar-item {
+    transition: opacity 0.12s ease, background-color 0.3s ease, color 0.3s ease;
+  }
+
   /* ----- Estilo "folha": painel com as telas em grade ----- */
 
   .sidebar.estilo-folha .menu-lista {

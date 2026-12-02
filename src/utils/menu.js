@@ -29,6 +29,46 @@ export function posicoesMenu(abas) {
   return mapa
 }
 
+// Roda do menu em curva: só algumas opções aparecem de uma vez (as do meio da roda) e o
+// resto entra ao rolar, como uma engrenagem. "pos" é o item que está no centro da roda
+// (pode ser fracionado enquanto o dedo arrasta); i é o índice da opção.
+export const ALTURA_ITEM_RODA = 58
+export const ITENS_NA_RODA = 5
+
+export function limitesDaRoda(total, visiveis = ITENS_NA_RODA) {
+  const meio = (visiveis - 1) / 2
+
+  // Lista curta demais para rolar: fica fixa no meio
+  if (total <= visiveis) {
+    const centro = (total - 1) / 2
+    return { min: centro, max: centro }
+  }
+
+  return { min: meio, max: total - 1 - meio }
+}
+
+export function prenderRoda(pos, total, visiveis = ITENS_NA_RODA) {
+  const { min, max } = limitesDaRoda(total, visiveis)
+
+  return Math.min(max, Math.max(min, pos))
+}
+
+// Onde desenhar a opção i: y (px, de cima para baixo), dx (desvio para a direita, forma o arco),
+// escala e opacidade. Quanto mais longe do centro, mais ela recua e some.
+export function posicaoRoda(i, pos, visiveis = ITENS_NA_RODA) {
+  const d = i - pos
+  const ad = Math.abs(d)
+  const opacidade = ad <= 2 ? 1 - ad * 0.07 : Math.max(0, (3.3 - ad) / 1.3) * 0.86
+
+  return {
+    y: Math.round((visiveis * ALTURA_ITEM_RODA - ALTURA_ITEM_RODA) / 2 + d * ALTURA_ITEM_RODA),
+    dx: Math.round(44 * Math.cos(Math.min(ad, 3) * 0.5)),
+    escala: Math.round((1 - Math.min(ad, 3) * 0.05) * 100) / 100,
+    opacidade: Math.round(opacidade * 100) / 100,
+    clicavel: ad <= 2.6
+  }
+}
+
 // Estilo "barra": quais telas ficam na barra e quais vão para o botão "Mais".
 // Esquerda: Início e Transações. Centro: o botão de destaque (Adicionar). Direita: Gráficos.
 // O resto (Caixinhas, Contas, Planejar, Avisos, Perfil...) abre pelo "Mais".

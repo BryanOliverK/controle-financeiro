@@ -1,6 +1,14 @@
 import Icone from "./Icone"
 import { useEffect, useRef, useState } from "react"
-import { ESTILO_MENU_PADRAO, dividirBarra, posicoesMenu } from "../utils/menu"
+import {
+  ALTURA_ITEM_RODA,
+  ESTILO_MENU_PADRAO,
+  ITENS_NA_RODA,
+  dividirBarra,
+  posicaoRoda,
+  posicoesMenu,
+  prenderRoda
+} from "../utils/menu"
 
 // Ícone de uma opção: o desenho (ou a foto/iniciais do Perfil) e o selo de não lidos
 function IconeItem({ item }) {
@@ -44,8 +52,17 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
   const [maisAberto, setMaisAberto] = useState(false)
   const botao = useRef(null)
 
+  // Estilo "curva": as opções formam uma roda; só algumas aparecem e o resto entra ao rolar
+  const [pos, setPos] = useState(0)
+  const [arrastando, setArrastando] = useState(false)
+  const [naRoda, setNaRoda] = useState(ITENS_NA_RODA)
+  const toque = useRef({ ativo: false, y: 0, pos: 0, moveu: false, t: 0, v: 0, ultimoY: 0, ultimoT: 0 })
+  const ultimaRoda = useRef(0)
+
   const abaAtual = abas.find((item) => item.id === aba) ?? abas[0]
   const posicoes = posicoesMenu(abas)
+  const ordemRoda = [...abas.filter((a) => !a.destaque), ...abas.filter((a) => a.destaque)]
+  const roda = estilo === "curva"
   const totalSelos = abas.reduce((soma, item) => soma + (item.selo || 0), 0)
 
   // Esc fecha o menu (ou o "Mais" da barra) e devolve o foco ao botão
@@ -96,6 +113,85 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
     return () => window.removeEventListener("scroll", rolou)
   }, [])
 
+  // Abrindo, a roda já para na tela atual (ou o mais perto dela que a roda permite)
+  function abrirOuFechar() {
+    if (!aberto && roda) {
+      const cabem = Math.max(3, Math.min(ITENS_NA_RODA, Math.floor((window.innerHeight - 150) / ALTURA_ITEM_RODA)))
+      const atual = Math.max(0, ordemRoda.findIndex((a) => a.id === aba))
+
+      setNaRoda(cabem)
+      setPos(prenderRoda(atual, ordemRoda.length, cabem))
+    }
+
+    setAberto(!aberto)
+  }
+
+  function girar(novo) {
+    setPos(prenderRoda(novo, ordemRoda.length, naRoda))
+  }
+
+  function tocou(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return
+
+    toque.current = { ativo: true, y: e.clientY, pos, moveu: false, v: 0, ultimoY: e.clientY, ultimoT: e.timeStamp }
+  }
+
+  function moveu(e) {
+    const t = toque.current
+
+    if (!t.ativo) return
+
+    const dy = e.clientY - t.y
+
+    if (!t.moveu && Math.abs(dy) > 6) {
+      t.moveu = true
+      setArrastando(true)
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+    }
+
+    if (t.moveu) {
+      // arrastar para cima faz a roda subir (o número da posição aumenta)
+      girar(t.pos - dy / ALTURA_ITEM_RODA)
+
+      const dt = e.timeStamp - t.ultimoT
+
+      if (dt > 0) t.v = (-(e.clientY - t.ultimoY) / ALTURA_ITEM_RODA) / dt
+      t.ultimoY = e.clientY
+      t.ultimoT = e.timeStamp
+    }
+  }
+
+  function soltou() {
+    const t = toque.current
+
+    if (!t.ativo) return
+
+    t.ativo = false
+
+    if (t.moveu) {
+      // segue um pouco pela velocidade e assenta numa opção
+      setPos((atual) => prenderRoda(Math.round(atual + t.v * 220), ordemRoda.length, naRoda))
+      setArrastando(false)
+    }
+  }
+
+  // Roda do mouse / touchpad (testes no computador): um passo por vez
+  function rolouRoda(e) {
+    const agora = Date.now()
+
+    if (agora - ultimaRoda.current < 120) return
+
+    ultimaRoda.current = agora
+    setPos((atual) => prenderRoda(Math.round(atual) + Math.sign(e.deltaY), ordemRoda.length, naRoda))
+  }
+
+  function tecla(e) {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault()
+      setPos((atual) => prenderRoda(Math.round(atual) + (e.key === "ArrowDown" ? 1 : -1), ordemRoda.length, naRoda))
+    }
+  }
+
   function classes(item, i) {
     const lista = ["sidebar-item"]
 
@@ -144,7 +240,7 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
       <button
         ref={botao}
         className="menu-toggle"
-        onClick={() => setAberto(!aberto)}
+        onClick={() => abrirOuFechar()}
         aria-expanded={aberto}
         aria-label={aberto ? "Fechar menu" : `Abrir menu. Você está em ${abaAtual.nome}`}
       >
@@ -157,6 +253,56 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
       </button>
 
       <nav className="menu-lista" aria-label="Menu principal">
+        {roda ? (
+          <div
+            className={arrastando ? "menu-lista-interno roda arrastando" : "menu-lista-interno roda"}
+            style={{ "--roda-h": `${naRoda * ALTURA_ITEM_RODA}px` }}
+            onPointerDown={tocou}
+            onPointerMove={moveu}
+            onPointerUp={soltou}
+            onPointerCancel={soltou}
+            onWheel={rolouRoda}
+            onKeyDown={tecla}
+            onClickCapture={(e) => {
+              // um arrasto não vale como toque numa opção
+              if (toque.current.moveu) {
+                e.preventDefault()
+                e.stopPropagation()
+                toque.current.moveu = false
+              }
+            }}
+          >
+            {ordemRoda.map((item, i) => {
+              const p = posicaoRoda(i, pos, naRoda)
+              const dentro = aberto && p.clicavel
+
+              return (
+                <button
+                  key={item.id}
+                  className={classes(item, abas.indexOf(item))}
+                  onClick={() => {
+                    onMudar(item.id)
+                    setAberto(false)
+                  }}
+                  aria-current={aba === item.id ? "page" : undefined}
+                  aria-hidden={dentro ? undefined : true}
+                  tabIndex={dentro ? 0 : -1}
+                  title={item.nome}
+                  style={{
+                    "--y": `${p.y}px`,
+                    "--dx": `${p.dx}px`,
+                    "--s": p.escala,
+                    "--o": p.opacidade,
+                    pointerEvents: dentro ? "auto" : "none"
+                  }}
+                >
+                  <IconeItem item={item} />
+                  <span className="sidebar-nome">{item.nome}</span>
+                </button>
+              )
+            })}
+          </div>
+        ) : (
         <div className="menu-lista-interno">
           {abas.map((item, i) => (
             <button
@@ -175,6 +321,7 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
             </button>
           ))}
         </div>
+        )}
       </nav>
 
     </aside>

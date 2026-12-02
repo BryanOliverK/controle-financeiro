@@ -4,6 +4,14 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.27.0",
+    titulo: "Menu em curva virou uma roda",
+    itens: [
+      "No celular, o menu em curva mostra 5 opções num arco certinho",
+      "Arraste para cima ou para baixo e as outras opções entram girando, como uma engrenagem"
+    ]
+  },
+  {
     versao: "1.26.0",
     titulo: "Instalar o app",
     itens: [
