@@ -73,7 +73,8 @@ function Perfil({
   modoEscuro, onModoEscuro, iniciarPrivado, onIniciarPrivado, modoLeve, onModoLeve, estiloMenu, onEstiloMenu, bloqueio, onAviso,
   onSalvarNome, onEnviarRedefinicao, onSair, onExcluirConta,
   onExportarBackup, onImportarBackup, copias, aparelhos, instalar,
-  convidado = false, onCriarConta, onApagarConvidado
+  convidado = false, onCriarConta, onApagarConvidado,
+  boasVindas = true, onBoasVindas
 }) {
 
   const inputFoto = useRef(null)
@@ -254,6 +255,13 @@ function Perfil({
           onAlternar={onModoLeve}
           titulo="Modo leve"
           texto="Desliga animações e efeitos. Ajuda em aparelhos mais fracos e em quem se incomoda com movimento."
+        />
+
+        <Interruptor
+          ligado={boasVindas}
+          onAlternar={onBoasVindas}
+          titulo="Tela de boas-vindas"
+          texto="Ao abrir o app já conectado, mostra um Bem-vindo de volta com os botões Entrar e Sair da conta."
         />
 
         <fieldset className="perfil-estilos">

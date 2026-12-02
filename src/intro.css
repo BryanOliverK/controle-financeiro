@@ -220,3 +220,75 @@
     width: 92%;
   }
 }
+
+/* ===== Bem-vindo de volta (app aberto com a pessoa já conectada) ===== */
+
+.boas-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font: inherit;
+}
+
+.tela-boas-vindas .intro-saudacao,
+.tela-boas-vindas .intro-nome,
+.tela-boas-vindas .intro-frase {
+  animation: intro-sobe 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tela-boas-vindas .intro-nome { animation-delay: 0.1s; }
+.tela-boas-vindas .intro-frase { animation-delay: 0.2s; }
+
+.boas-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
+  margin-top: 32px;
+  animation: intro-sobe 0.6s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.boas-entrar,
+.boas-sair {
+  padding: 14px 20px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.boas-entrar {
+  border: none;
+  background-color: #46d6bd;
+  color: #06231d;
+}
+
+.boas-entrar:hover { background-color: #6fe3cf; }
+
+.boas-sair {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f3f5f6;
+}
+
+.boas-sair:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.boas-entrar:active,
+.boas-sair:active { transform: scale(0.97); }
+
+.tela-boas-vindas button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.modo-leve .tela-boas-vindas *,
+.tela-boas-vindas.leve * {
+  animation: none !important;
+}

@@ -5,6 +5,7 @@ import Sidebar from './components/Sidebar'
 import Resumo from './components/Resumo'
 import LancamentoRapido from './components/LancamentoRapido'
 import InstalarApp from './components/InstalarApp'
+import TelaBoasVindas from './components/TelaBoasVindas'
 import MetaCartao from './components/MetaCartao'
 import StatusNuvem from './components/StatusNuvem'
 import TelaBloqueio from './components/TelaBloqueio'
@@ -1526,6 +1527,17 @@ function App() {
   const [loginSaindo, setLoginSaindo] = useState(false)
   const [entrando, setEntrando] = useState(false)
   const [intro, setIntro] = useState(false)
+
+  // "Bem-vindo de volta": aparece quando o app abre já conectado (uma vez por sessão do navegador)
+  const [querBoasVindas, setQuerBoasVindas] = useLocalStorage("boasVindas", true)
+  const [boasVindasVista, setBoasVindasVista] = useState(() => {
+    try { return sessionStorage.getItem("boasVindasVista") === "1" } catch { return false }
+  })
+
+  function marcarBoasVindas() {
+    try { sessionStorage.setItem("boasVindasVista", "1") } catch { /* sem armazenamento */ }
+    setBoasVindasVista(true)
+  }
   const [introLiberada, setIntroLiberada] = useState(false)
 
   useEffect(() => {
@@ -1541,6 +1553,9 @@ function App() {
     }
 
     viuLogin.current = false
+
+    // Acabou de entrar pela tela de login: não precisa de outra boas-vindas
+    marcarBoasVindas()
 
     if (modoLeve) {
       return undefined
@@ -1559,7 +1574,8 @@ function App() {
 
   // O app só é desenhado depois que a intro liberou (tempo mínimo + dados chegaram)
   const introAtiva = intro && !modoLeve
-  const podeEntrar = Boolean(usuario) && sincronizado && !bloqueio.bloqueado && (!introAtiva || introLiberada)
+  const mostrarBoasVindas = Boolean(usuario) && sincronizado && !bloqueio.bloqueado && !introAtiva && querBoasVindas !== false && !boasVindasVista
+  const podeEntrar = Boolean(usuario) && sincronizado && !bloqueio.bloqueado && !mostrarBoasVindas && (!introAtiva || introLiberada)
 
   useEffect(() => {
     if (!podeEntrar || jaEntrou.current) {
@@ -1696,6 +1712,18 @@ function App() {
 
   if (!sincronizado) {
     return <TelaCarregando etapa={1} modoEscuro={modoEscuro} erro={erroSincronia} nome={primeiroNome(usuario.displayName)} />
+  }
+
+  if (mostrarBoasVindas) {
+    return (
+      <TelaBoasVindas
+        nome={primeiroNome(usuario.displayName)}
+        convidado={convidado}
+        onEntrar={marcarBoasVindas}
+        onSair={sair}
+        onCriarConta={criarContaDoConvidado}
+      />
+    )
   }
 
   // O que aparece na tela
@@ -2068,6 +2096,8 @@ function App() {
               onIniciarPrivado={() => setIniciarPrivado(!iniciarPrivado)}
               modoLeve={modoLeve}
               onModoLeve={() => setModoLeve(!modoLeve)}
+              boasVindas={querBoasVindas !== false}
+              onBoasVindas={() => setQuerBoasVindas(querBoasVindas === false)}
               estiloMenu={estiloMenu}
               onEstiloMenu={setEstiloMenu}
               bloqueio={bloqueio}

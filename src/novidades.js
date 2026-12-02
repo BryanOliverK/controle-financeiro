@@ -4,6 +4,14 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.29.0",
+    titulo: "Bem-vindo de volta",
+    itens: [
+      "Ao abrir o app já conectado, depois de carregar os dados aparece Olá, seu nome, com os botões Entrar no aplicativo e Sair da conta",
+      "Aparece uma vez por sessão do navegador; dá para desligar em Perfil > Preferências > Tela de boas-vindas"
+    ]
+  },
+  {
     versao: "1.28.0",
     titulo: "Modo convidado",
     itens: [
