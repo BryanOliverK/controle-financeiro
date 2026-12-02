@@ -27,9 +27,35 @@ export const CHAVES_LOCAIS = [
   "bloqueio", "bloqueioTentativas"
 ]
 
+// Modo convidado: usa o app sem conta. Os dados ficam só neste aparelho (as mesmas
+// chaves do localStorage) e nada vai para a nuvem. Ao criar uma conta, esses dados
+// sobem junto (a sincronização trata o que já existe no aparelho como migração).
+export const CHAVE_CONVIDADO = "convidado"
+
+export const USUARIO_CONVIDADO = {
+  uid: "convidado",
+  displayName: "Convidado",
+  email: "",
+  photoURL: "",
+  providerData: [],
+  convidado: true
+}
+
+function lerConvidado() {
+  try {
+    return localStorage.getItem(CHAVE_CONVIDADO) === "1"
+  } catch {
+    return false
+  }
+}
+
 // Login e logout (Google e e-mail/senha). Não mexe em dados financeiros.
 export function useLogin() {
-  const [usuario, setUsuario] = useState(null)
+  const [pessoa, setUsuario] = useState(null)
+  const [convidado, setConvidado] = useState(lerConvidado)
+  // true depois de "Criar conta" no modo convidado: o login avisa que os dados vão junto
+  const [levandoDados, setLevandoDados] = useState(false)
+  const usuario = pessoa || (convidado ? USUARIO_CONVIDADO : null)
   const [verificandoLogin, setVerificandoLogin] = useState(true)
   const [erroLogin, setErroLogin] = useState("")
 
@@ -37,8 +63,15 @@ export function useLogin() {
   const [, setVersaoPerfil] = useState(0)
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (pessoa) => {
-      setUsuario(pessoa)
+    return onAuthStateChanged(auth, (logada) => {
+      if (logada) {
+        // Entrou numa conta: o modo convidado acaba (os dados do aparelho sobem para a conta)
+        try { localStorage.removeItem(CHAVE_CONVIDADO) } catch { /* sem armazenamento */ }
+        setConvidado(false)
+        setLevandoDados(false)
+      }
+
+      setUsuario(logada)
       setVerificandoLogin(false)
     })
   }, [])
@@ -98,7 +131,41 @@ export function useLogin() {
     }
   }
 
+  function entrarComoConvidado() {
+    setErroLogin("")
+
+    try { localStorage.setItem(CHAVE_CONVIDADO, "1") } catch { /* sem armazenamento */ }
+
+    setConvidado(true)
+  }
+
+  // Vai para o login mantendo os dados do aparelho (eles sobem para a conta)
+  function criarContaDoConvidado() {
+    try { localStorage.removeItem(CHAVE_CONVIDADO) } catch { /* sem armazenamento */ }
+
+    setLevandoDados(true)
+    setConvidado(false)
+  }
+
+  // Volta do login para o modo convidado (quando a pessoa desistiu de criar a conta)
+  function voltarAoConvidado() {
+    setLevandoDados(false)
+    entrarComoConvidado()
+  }
+
+  // Sai do modo convidado e apaga os dados deste aparelho
+  function apagarConvidado() {
+    CHAVES_LOCAIS.forEach((chave) => localStorage.removeItem(chave))
+    try { localStorage.removeItem(CHAVE_CONVIDADO) } catch { /* sem armazenamento */ }
+    window.location.reload()
+  }
+
   function sair() {
+    // Convidado não tem sessão: sair daqui apagaria os dados sem querer
+    if (convidado && !pessoa) {
+      return
+    }
+
     signOut(auth).then(() => {
 
       // Limpa a cópia local para ninguém ver seus dados neste aparelho
@@ -201,6 +268,12 @@ export function useLogin() {
 
   return {
     usuario,
+    convidado: Boolean(convidado && !pessoa),
+    levandoDados,
+    entrarComoConvidado,
+    criarContaDoConvidado,
+    voltarAoConvidado,
+    apagarConvidado,
     verificandoLogin,
     erroLogin,
     entrarComGoogle,

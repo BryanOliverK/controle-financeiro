@@ -16,7 +16,7 @@ function InstalarApp({ podeInstalar, onInstalar }) {
       ) : (
         <>
           <p className="perfil-nota">
-            Fica com ícone na tela inicial, abre em tela cheia e abre mesmo sem internet. Seus dados continuam na sua conta.
+            Fica com ícone na tela inicial, abre em tela cheia e abre mesmo sem internet. Seus dados continuam como estão.
           </p>
 
           {podeInstalar && (

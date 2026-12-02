@@ -9,6 +9,9 @@ function Login({
   onEntrarEmail,
   onCriarConta,
   onRecuperarSenha,
+  onConvidado,
+  levandoDados = false,
+  onVoltarConvidado,
   erro,
   modoEscuro,
   modoLeve,
@@ -200,6 +203,20 @@ function Login({
             </button>
 
           </form>
+
+          {levandoDados ? (
+            <>
+              <p className="lg-convidado-nota">Seus dados deste aparelho vão junto para a conta.</p>
+
+              <button type="button" className="lg-convidado" onClick={onVoltarConvidado}>
+                Voltar ao modo convidado
+              </button>
+            </>
+          ) : onConvidado && (
+            <button type="button" className="lg-convidado" onClick={onConvidado}>
+              Testar sem conta
+            </button>
+          )}
 
         </section>
 

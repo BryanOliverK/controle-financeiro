@@ -72,7 +72,8 @@ function Perfil({
   usuario, versao, dados, foto, onTrocarFoto, onRemoverFoto,
   modoEscuro, onModoEscuro, iniciarPrivado, onIniciarPrivado, modoLeve, onModoLeve, estiloMenu, onEstiloMenu, bloqueio, onAviso,
   onSalvarNome, onEnviarRedefinicao, onSair, onExcluirConta,
-  onExportarBackup, onImportarBackup, copias, aparelhos, instalar
+  onExportarBackup, onImportarBackup, copias, aparelhos, instalar,
+  convidado = false, onCriarConta, onApagarConvidado
 }) {
 
   const inputFoto = useRef(null)
@@ -83,6 +84,7 @@ function Perfil({
   const [senha, setSenha] = useState("")
   const [erroExclusao, setErroExclusao] = useState("")
   const [apagando, setApagando] = useState(false)
+  const [apagandoConvidado, setApagandoConvidado] = useState(false)
 
   const imagem = foto || usuario.photoURL
   const porSenha = usaSenha(usuario.providerData)
@@ -179,10 +181,10 @@ function Perfil({
 
         <div className="perfil-quem">
           <strong>{usuario.displayName || "Sem nome"}</strong>
-          <small>{usuario.email}</small>
+          <small>{convidado ? "Sem conta" : usuario.email}</small>
           <span className="perfil-chip">
-            {nomeDoProvedor(usuario.providerData)}
-            {desde && ` · membro desde ${desde}`}
+            {convidado ? "Modo convidado · dados só neste aparelho" : nomeDoProvedor(usuario.providerData)}
+            {!convidado && desde && ` · membro desde ${desde}`}
           </span>
 
           <span className="perfil-foto-acoes">
@@ -195,7 +197,24 @@ function Perfil({
         </div>
       </div>
 
-      <form className="perfil-bloco" onSubmit={salvarNome}>
+      {convidado && (
+        <div className="perfil-bloco convidado-bloco">
+          <h3>Modo convidado</h3>
+
+          <p className="perfil-nota">
+            Você está usando o app sem conta, então seus dados ficam só neste aparelho. Se limpar os dados do navegador ou trocar de aparelho, eles se perdem.
+            Crie uma conta quando quiser: tudo o que você lançou vai junto.
+          </p>
+
+          <div className="perfil-acoes">
+            <button type="button" className="instalar-botao" onClick={onCriarConta}>
+              Criar conta e levar meus dados
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!convidado && <form className="perfil-bloco" onSubmit={salvarNome}>
         <h3>Nome de exibição</h3>
 
         <div className="perfil-linha">
@@ -209,7 +228,7 @@ function Perfil({
 
           <button type="submit" className="btn-salvar">Salvar</button>
         </div>
-      </form>
+      </form>}
 
       {mensagem && (
         <p className={mensagem.tipo === "erro" ? "gc-erro" : "perfil-ok"} role={mensagem.tipo === "erro" ? "alert" : "status"}>
@@ -300,13 +319,19 @@ function Perfil({
             </button>
           )}
 
-          <button type="button" className="btn-exportar" onClick={onSair}>
-            Sair da conta
-          </button>
+          {convidado ? (
+            <button type="button" className="btn-exportar" onClick={() => setApagandoConvidado(true)}>
+              Apagar meus dados e sair
+            </button>
+          ) : (
+            <button type="button" className="btn-exportar" onClick={onSair}>
+              Sair da conta
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="perfil-bloco perigo">
+      {!convidado && <div className="perfil-bloco perigo">
         <h3>Zona de risco</h3>
 
         <p className="perfil-nota">
@@ -317,7 +342,19 @@ function Perfil({
         <button type="button" className="btn-excluir-conta" onClick={abrirExclusao}>
           Excluir minha conta e meus dados
         </button>
-      </div>
+      </div>}
+
+      {apagandoConvidado && (
+        <ConfirmarAcao
+          titulo="Apagar os dados deste aparelho?"
+          textoConfirmar="Apagar e sair"
+          perigo
+          onConfirmar={onApagarConvidado}
+          onCancelar={() => setApagandoConvidado(false)}
+        >
+          Tudo o que você lançou no modo convidado será apagado e não dá para desfazer. Se quiser guardar, crie uma conta ou exporte um backup antes.
+        </ConfirmarAcao>
+      )}
 
       <p className="perfil-versao">Controle Financeiro · versão {versao}</p>
 

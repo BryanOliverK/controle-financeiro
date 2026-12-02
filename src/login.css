@@ -566,3 +566,33 @@
     animation: none;
   }
 }
+
+/* ===== Modo convidado ===== */
+
+.lg-convidado {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  border: none;
+  background: none;
+  color: var(--lg-texto);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+.lg-convidado:hover {
+  opacity: 1;
+}
+
+.lg-convidado-nota {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--lg-texto);
+  opacity: 0.85;
+}

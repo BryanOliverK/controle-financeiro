@@ -4,6 +4,15 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.28.0",
+    titulo: "Modo convidado",
+    itens: [
+      "Na tela de login, o botão Testar sem conta deixa você usar o app sem cadastro",
+      "Os dados ficam só no aparelho; uma faixa avisa e o botão Criar conta leva tudo para a nuvem quando você quiser",
+      "No Perfil dá para apagar os dados do convidado e sair"
+    ]
+  },
+  {
     versao: "1.27.0",
     titulo: "Menu em curva virou uma roda",
     itens: [

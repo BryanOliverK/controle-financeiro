@@ -51,6 +51,12 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
     return
   }
 
+  // Convidado: tudo fica só neste aparelho, não há nuvem para esperar
+  if (usuario.convidado) {
+    setSincronizado(true)
+    return
+  }
+
   const referencia = doc(db, "usuarios", usuario.uid)
 
   // includeMetadataChanges: avisa também quando o Firestore passa do cache
@@ -216,7 +222,7 @@ export function useSincronizacao({ usuario, dados, alterar, mostrarAviso, pausad
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!usuario || !sincronizado || pausado) {
+    if (!usuario || usuario.convidado || !sincronizado || pausado) {
       return
     }
 

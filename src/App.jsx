@@ -249,7 +249,8 @@ function App() {
   // Login e sincronização com a nuvem (veja hooks/useLogin e hooks/useSincronizacao)
 
   const {
-    usuario, verificandoLogin, erroLogin,
+    usuario, convidado, levandoDados, entrarComoConvidado, criarContaDoConvidado, voltarAoConvidado, apagarConvidado,
+    verificandoLogin, erroLogin,
     entrarComGoogle, entrarComEmail, criarContaComEmail, recuperarSenha, sair,
     salvarNome, enviarRedefinicaoDeSenha, excluirConta: excluirContaDeLogin
   } = useLogin()
@@ -271,7 +272,7 @@ function App() {
   })
 
   // Aparelhos conectados (e saída remota)
-  useAparelhos({ usuario, sincronizado, pausado: excluindoConta, aparelhos, setAparelhos, onSair: sair })
+  useAparelhos({ usuario: convidado ? null : usuario, sincronizado, pausado: excluindoConta, aparelhos, setAparelhos, onSair: sair })
 
   // Histórico de alterações: compara a lista de antes com a de agora.
   // Mudanças que vieram da nuvem (outro aparelho) não entram: já foram
@@ -311,7 +312,7 @@ function App() {
 
   // Cópias automáticas na nuvem (uma por mês)
   const copiasNuvem = useBackupNuvem({
-    usuario,
+    usuario: convidado ? null : usuario,
     sincronizado,
     pausado: excluindoConta,
     dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, dividas, contas, transferencias, metaGasto }
@@ -1647,6 +1648,9 @@ function App() {
         onEntrarEmail={entrarComEmail}
         onCriarConta={criarContaComEmail}
         onRecuperarSenha={recuperarSenha}
+        onConvidado={entrarComoConvidado}
+        levandoDados={levandoDados}
+        onVoltarConvidado={voltarAoConvidado}
         erro={erroLogin}
         modoEscuro={modoEscuro}
         modoLeve={modoLeve}
@@ -1732,10 +1736,12 @@ function App() {
               </button>
             </div>
 
-            <StatusNuvem
-              {...estadoNuvem({ online, enviando, erroEnvio, erroEscuta })}
-              onTentar={tentarDeNovo}
-            />
+            {!convidado && (
+              <StatusNuvem
+                {...estadoNuvem({ online, enviando, erroEnvio, erroEscuta })}
+                onTentar={tentarDeNovo}
+              />
+            )}
 
             {podeInstalar && (
               <button className="btn-instalar" onClick={instalar}>
@@ -1785,11 +1791,24 @@ function App() {
               </span>
             </button>
 
-            <button className="btn-sair" onClick={sair} title={usuario.email}>
-              Sair
-            </button>
+            {convidado ? (
+              <button className="btn-sair" onClick={criarContaDoConvidado} title="Guardar meus dados numa conta">
+                Criar conta
+              </button>
+            ) : (
+              <button className="btn-sair" onClick={sair} title={usuario.email}>
+                Sair
+              </button>
+            )}
           </div>
         </Header>
+
+        {convidado && (
+          <div className="banner-convidado" role="status">
+            <span>Modo convidado: seus dados ficam só neste aparelho.</span>
+            <button type="button" onClick={criarContaDoConvidado}>Criar conta</button>
+          </div>
+        )}
 
         {atualizacaoDisponivel && (
           <div className="banner-atualizacao" role="status">
@@ -2056,11 +2075,14 @@ function App() {
               onSalvarNome={salvarNome}
               onEnviarRedefinicao={enviarRedefinicaoDeSenha}
               onSair={sair}
+              convidado={convidado}
+              onCriarConta={criarContaDoConvidado}
+              onApagarConvidado={apagarConvidado}
               onExcluirConta={excluirMinhaConta}
               onExportarBackup={exportarBackup}
               onImportarBackup={importarBackup}
               instalar={<InstalarApp podeInstalar={podeInstalar} onInstalar={instalar} />}
-              aparelhos={
+              aparelhos={convidado ? null :
                 <Aparelhos
                   aparelhos={limparAparelhos(aparelhos)}
                   meuId={meuIdAparelho}
@@ -2069,7 +2091,7 @@ function App() {
                   onRemover={removerDaLista}
                 />
               }
-              copias={
+              copias={convidado ? null :
                 <CopiasNuvem
                   copias={copiasNuvem}
                   historico={historico}
