@@ -59,6 +59,17 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
   const toque = useRef({ ativo: false, y: 0, pos: 0, moveu: false, t: 0, v: 0, ultimoY: 0, ultimoT: 0 })
   const ultimaRoda = useRef(0)
 
+  // A roda só existe no celular; no computador o menu é a coluna de sempre
+  const [celular, setCelular] = useState(() => window.matchMedia("(max-width: 700px)").matches)
+
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 700px)")
+    const mudou = () => setCelular(m.matches)
+
+    m.addEventListener("change", mudou)
+    return () => m.removeEventListener("change", mudou)
+  }, [])
+
   const abaAtual = abas.find((item) => item.id === aba) ?? abas[0]
   const posicoes = posicoesMenu(abas)
   const ordemRoda = [...abas.filter((a) => !a.destaque), ...abas.filter((a) => a.destaque)]
@@ -131,6 +142,8 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
   }
 
   function tocou(e) {
+    if (!celular) return
+
     if (e.pointerType === "mouse" && e.button !== 0) return
 
     toque.current = { ativo: true, y: e.clientY, pos, moveu: false, v: 0, ultimoY: e.clientY, ultimoT: e.timeStamp }
@@ -177,6 +190,8 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
 
   // Roda do mouse / touchpad (testes no computador): um passo por vez
   function rolouRoda(e) {
+    if (!celular) return
+
     const agora = Date.now()
 
     if (agora - ultimaRoda.current < 120) return
@@ -186,7 +201,7 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
   }
 
   function tecla(e) {
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    if (celular && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
       e.preventDefault()
       setPos((atual) => prenderRoda(Math.round(atual) + (e.key === "ArrowDown" ? 1 : -1), ordemRoda.length, naRoda))
     }
@@ -274,7 +289,7 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
           >
             {ordemRoda.map((item, i) => {
               const p = posicaoRoda(i, pos, naRoda)
-              const dentro = aberto && p.clicavel
+              const dentro = !celular || (aberto && p.clicavel)
 
               return (
                 <button
@@ -293,7 +308,7 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
                     "--dx": `${p.dx}px`,
                     "--s": p.escala,
                     "--o": p.opacidade,
-                    pointerEvents: dentro ? "auto" : "none"
+                    ...(dentro ? {} : { pointerEvents: "none" })
                   }}
                 >
                   <IconeItem item={item} />
