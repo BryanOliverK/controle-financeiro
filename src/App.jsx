@@ -136,7 +136,8 @@ const CARREGAR = {
   Recorrentes: () => import('./components/Recorrentes'),
   Relatorios: () => import('./components/Relatorios'),
   Planejador: () => import('./components/Planejador'),
-  Negocio: () => import('./components/Negocio')
+  Negocio: () => import('./components/Negocio'),
+  Grupos: () => import('./components/Grupos')
 }
 
 const Avisos = lazy(CARREGAR.Avisos)
@@ -158,6 +159,7 @@ const Recorrentes = lazy(CARREGAR.Recorrentes)
 const Relatorios = lazy(CARREGAR.Relatorios)
 const Planejador = lazy(CARREGAR.Planejador)
 const Negocio = lazy(CARREGAR.Negocio)
+const Grupos = lazy(CARREGAR.Grupos)
 
 const FORM_VAZIO = {
   descricao: "", valor: "", tipo: "", categoria: "", data: "",
@@ -173,6 +175,7 @@ const ABAS = [
   { id: "planejar", icone: "calendario", nome: "Planejar", grupo: "dinheiro", so: "pessoal" },
   { id: "relatorios", icone: "documento", nome: "Relatórios", grupo: "dinheiro" },
   { id: "futuro", icone: "alvo", nome: "Meu futuro", grupo: "dinheiro", so: "pessoal" },
+  { id: "grupos", icone: "grupo", nome: "Grupos", grupo: "dinheiro", so: "pessoal", conta: true },
   { id: "negocio", icone: "trabalho", nome: "Meu negócio", grupo: "dinheiro", so: "negocio" },
   { id: "avisos", icone: "sino", nome: "Avisos", grupo: "acoes" },
   { id: "nova", icone: "adicionar", nome: "Adicionar", grupo: "acoes", destaque: true },
@@ -390,7 +393,7 @@ function App() {
 
   const naoLidos = avisos.filter((a) => !lidosSet.has(a.id)).length + (atualizacaoDisponivel ? 1 : 0)
 
-  const abasComSelo = ABAS.filter((a) => !a.so || a.so === perfil).map((a) => {
+  const abasComSelo = ABAS.filter((a) => (!a.so || a.so === perfil) && !(a.conta && convidado)).map((a) => {
     if (a.id === "avisos") return { ...a, selo: naoLidos }
     if (a.id === "perfil") return { ...a, avatar: { foto: foto || usuario?.photoURL || "", iniciais: iniciais(usuario?.displayName, usuario?.email) } }
     return a
@@ -666,7 +669,7 @@ function App() {
   }
 
   // Lançamento rápido ("mercado 85"): já nasce pronto, com Desfazer
-  function lancarRapido({ descricao, valor, tipo, categoria, contaId, etiquetas = [] }) {
+  function lancarRapido({ descricao, valor, tipo, categoria, contaId, etiquetas = [], data }) {
 
     const nova = {
       id: novoId(),
@@ -677,7 +680,7 @@ function App() {
       ...(contaId && contas.some((c) => c.id === contaId) ? { contaId } : {}),
       ...(limparEtiquetas(etiquetas).length > 0 ? { etiquetas: limparEtiquetas(etiquetas) } : {}),
       ...(perfil === "negocio" ? { perfil: "negocio" } : {}),
-      data: new Date().toISOString()
+      data: data || new Date().toISOString()
     }
 
     const alerta = alertasDoLancamento(nova)
@@ -1845,7 +1848,7 @@ function App() {
           </div>
         )}
 
-        {!["nova", "negocio", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
+        {!["nova", "negocio", "grupos", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
           <div className="barra-mes">
             <select
               value={mesAtivo}
@@ -2173,6 +2176,14 @@ function App() {
               onAtualizar={atualizar}
               onMarcar={marcarAvisosLidos}
               onAbrir={abrirDoAviso}
+            />
+          )}
+
+          {aba === "grupos" && perfil === "pessoal" && !convidado && (
+            <Grupos
+              usuario={usuario}
+              onAviso={(texto, tipo) => mostrarAviso(texto, tipo || "info")}
+              onLancarParte={({ descricao, valor, data }) => lancarRapido({ descricao, valor, tipo: "saida", categoria: "outros", data })}
             />
           )}
 

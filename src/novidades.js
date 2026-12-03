@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.30.0",
+    titulo: "Grupos de despesas divididas",
+    itens: [
+      "Nova tela Grupos: crie um grupo (casa, viagem, casal), registre quem pagou e divida igual ou por porcentagem",
+      "O app mostra quem deve quem e sugere os pagamentos; um botão registra que foi pago",
+      "Convide pessoas com um código (vale 7 dias) e use Lançar minha parte para levar a sua parte às suas despesas",
+      "Cada pessoa continua com o seu app pessoal; só o grupo é compartilhado"
+    ]
+  },
+  {
     versao: "1.29.0",
     titulo: "Bem-vindo de volta",
     itens: [
