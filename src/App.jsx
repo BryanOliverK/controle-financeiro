@@ -63,6 +63,7 @@ import { preferePoucoMovimento } from './utils/animacao'
 import { infoConta, limparContas, limparTransferencias, registrarContas, semConta, validarTransferencia } from './utils/contas'
 import { comPagamento, limparDividas, semPagamento, transacaoDoPagamento, validarPagamento } from './utils/dividas'
 import { MAX_PARCELAS, gerarParcelas } from './utils/parcelas'
+import { desfazerCompra as reverterCompraDesejo, limparDesejos, marcarComprado } from './utils/desejos'
 import { gerarAvisos, limparAvisosLidos } from './utils/avisos'
 import { calcularPrevisao } from './utils/previsao'
 import { contarEtiquetas, limparEtiquetas } from './utils/etiquetas'
@@ -113,6 +114,7 @@ import './login.css'
 import './carregando.css'
 import './intro.css'
 import './recursos.css'
+import './desejos.css'
 import './fx2.css'
 
 // data vazia = hoje (o formulário mostra a data de hoje e resolve ao salvar)
@@ -120,6 +122,7 @@ import './fx2.css'
 // Telas carregadas só quando precisam (abrir o app fica mais rápido).
 // Depois que o app abre, tudo é baixado em segundo plano para funcionar offline.
 const CARREGAR = {
+  Desejos: () => import('./components/Desejos'),
   Avisos: () => import('./components/Avisos'),
   Cartoes: () => import('./components/Cartoes'),
   Contas: () => import('./components/Contas'),
@@ -143,6 +146,7 @@ const CARREGAR = {
 }
 
 const Avisos = lazy(CARREGAR.Avisos)
+const Desejos = lazy(CARREGAR.Desejos)
 const Cartoes = lazy(CARREGAR.Cartoes)
 const Contas = lazy(CARREGAR.Contas)
 const Perfil = lazy(CARREGAR.Perfil)
@@ -178,6 +182,7 @@ const ABAS = [
   { id: "relatorios", icone: "documento", nome: "Relatórios", grupo: "dinheiro" },
   { id: "futuro", icone: "alvo", nome: "Meu futuro", grupo: "dinheiro", so: "pessoal" },
   { id: "grupos", icone: "grupo", nome: "Grupos", grupo: "dinheiro", so: "pessoal", conta: true },
+  { id: "desejos", icone: "carrinho", nome: "Desejos", grupo: "dinheiro" },
   { id: "negocio", icone: "trabalho", nome: "Meu negócio", grupo: "dinheiro", so: "negocio" },
   { id: "avisos", icone: "sino", nome: "Avisos", grupo: "acoes" },
   { id: "nova", icone: "adicionar", nome: "Adicionar", grupo: "acoes", destaque: true },
@@ -237,6 +242,8 @@ function AppPrincipal() {
   const [ultimoBackup, setUltimoBackup] = useLocalStorage("ultimoBackup", 0)
   const [perfilSalvo, setPerfilAtivo] = useLocalStorage("perfilAtivo", "pessoal")
   const [negocioSalvo, setNegocio] = useLocalStorage("negocio", NEGOCIO_PADRAO)
+  const [desejosSalvos, setDesejos] = useLocalStorage("desejos", [])
+  const desejos = useMemo(() => limparDesejos(desejosSalvos), [desejosSalvos])
   const perfil = limparPerfil(perfilSalvo)
   const negocio = useMemo(() => limparNegocio(negocioSalvo), [negocioSalvo])
   const [modoEscuro, setModoEscuro] = useLocalStorage("modoEscuro", false)
@@ -273,8 +280,8 @@ function AppPrincipal() {
     usuario,
     mostrarAviso,
     pausado: excluindoConta,
-    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios, negocio },
-    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos, setCenarios, setNegocio }
+    dados: { transacoes, caixinhas, cdi, pctCdi, orcamentos, recorrentes, categoriasExtras, cartoes, faturasPagas, avisosLidos, dividas, contas, transferencias, foto, metaGasto, historico, aparelhos, cenarios, negocio, desejos },
+    alterar: { setTransacoes, setCaixinhas, setCdi, setPctCdi, setOrcamentos, setRecorrentes, setCategoriasExtras, setCartoes, setFaturasPagas, setAvisosLidos, setDividas, setContas, setTransferencias, setFoto, setMetaGasto, setHistorico, setAparelhos, setCenarios, setNegocio, setDesejos }
   })
 
   // Aparelhos conectados (e saída remota)
@@ -374,6 +381,21 @@ function AppPrincipal() {
     () => calcularPrevisao(visiveis, recorrentesDoPerfil),
     [visiveis, recorrentesDoPerfil]
   )
+
+  // Números que a tela Desejos usa para simular "e se eu comprar?"
+  const contextoDesejos = useMemo(() => {
+    const mes = chaveMes(new Date())
+
+    return {
+      saldoHoje: previsao.saldoHoje,
+      saldoPrevisto: previsao.saldoPrevisto,
+      gastoMes: gastoDoMes(visiveis, mes),
+      metaGasto: perfil === "pessoal" ? metaGasto : 0,
+      orcamentos: perfil === "pessoal" ? orcamentos : {},
+      gastoCategoria: (categoria) => gastoDaCategoria(visiveis, categoria, mes)
+    }
+  }, [previsao, visiveis, perfil, metaGasto, orcamentos])
+
 
   const compromissos = useMemo(
     () => listarCompromissos({ transacoes: visiveis, recorrentes: recorrentesDoPerfil, cartoes: perfil === "negocio" ? [] : cartoes, faturasPagas }),
@@ -1363,6 +1385,82 @@ function AppPrincipal() {
     }
   }
 
+  // Desejos (o carrinho): comprar vira saída no saldo, se a pessoa quiser
+
+  function comprarDesejo(desejo, dados) {
+    const valor = arredondar(Number(dados.valor))
+    const dataIso = dataParaIso(dados.data)
+    let ids = []
+
+    if (dados.descontar) {
+      const base = {
+        id: novoId(),
+        descricao: desejo.nome,
+        valor,
+        tipo: "saida",
+        categoria: categoriaCompativel(dados.categoria, "saida") ? dados.categoria : "outros",
+        ...(perfil === "pessoal" && dados.cartaoId ? { cartaoId: dados.cartaoId } : {}),
+        ...(perfil === "pessoal" && dados.contaId ? { contaId: dados.contaId } : {}),
+        ...(perfil === "negocio" ? { perfil: "negocio" } : {}),
+        data: dataIso
+      }
+
+      const parcelas = Math.min(Math.max(Math.floor(Number(dados.parcelas)) || 1, 1), MAX_PARCELAS)
+
+      const lancamentos = parcelas >= 2
+        ? gerarParcelas({ ...base, valorTotal: valor }, base.data, parcelas).map((t) => (perfil === "negocio" ? { ...t, perfil: "negocio" } : t))
+        : [base]
+
+      ids = lancamentos.map((t) => t.id)
+      setTransacoes((atuais) => [...atuais, ...lancamentos])
+    }
+
+    const original = desejo
+
+    setDesejos((atuais) => atuais.map((d) => (d.id === desejo.id ? marcarComprado(d, { valor, data: dataIso, transacaoIds: ids }) : d)))
+
+    mostrarAviso(
+      dados.descontar ? "Compra registrada e descontada do saldo" : "Compra registrada (o saldo não mudou)",
+      "info",
+      () => {
+        if (ids.length > 0) {
+          const doConjunto = new Set(ids)
+          setTransacoes((atuais) => atuais.filter((t) => !doConjunto.has(t.id)))
+        }
+
+        setDesejos((atuais) => atuais.map((d) => (d.id === original.id ? original : d)))
+        fecharAviso()
+      }
+    )
+  }
+
+  function desfazerCompraDesejo(desejo) {
+    const ids = new Set(desejo.compra?.transacaoIds || [])
+
+    if (ids.size > 0) {
+      setTransacoes((atuais) => atuais.filter((t) => !ids.has(t.id)))
+    }
+
+    setDesejos((atuais) => atuais.map((d) => (d.id === desejo.id ? reverterCompraDesejo(d) : d)))
+    mostrarAviso("Compra desfeita. O item voltou para a lista")
+  }
+
+  function guardarParaDesejo(desejo) {
+    const prazo = new Date()
+    prazo.setMonth(prazo.getMonth() + 3)
+
+    const ok = criarCaixinha({
+      nome: desejo.nome,
+      emoji: "🎁",
+      metaValor: String(desejo.preco),
+      metaData: paraInputData(prazo.toISOString())
+    })
+
+    if (ok) {
+      mostrarAviso("Caixinha criada com meta de 3 meses. Ajuste a data na tela Caixinhas")
+    }
+  }
+
   // Caixinhas
 
   function criarCaixinha({ nome, emoji, metaValor, metaData }) {
@@ -1850,7 +1948,7 @@ function AppPrincipal() {
           </div>
         )}
 
-        {!["nova", "negocio", "grupos", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
+        {!["nova", "negocio", "grupos", "desejos", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
           <div className="barra-mes">
             <select
               value={mesAtivo}
@@ -2186,6 +2284,21 @@ function AppPrincipal() {
               usuario={usuario}
               onAviso={(texto, tipo) => mostrarAviso(texto, tipo || "info")}
               onLancarParte={({ descricao, valor, data }) => lancarRapido({ descricao, valor, tipo: "saida", categoria: "outros", data })}
+            />
+          )}
+
+          {aba === "desejos" && (
+            <Desejos
+              lista={desejos}
+              perfil={perfil}
+              onMudar={(nova) => setDesejos(limparDesejos(nova))}
+              contexto={contextoDesejos}
+              contas={perfil === "negocio" ? [] : contas}
+              cartoes={perfil === "negocio" ? [] : cartoes}
+              onComprar={comprarDesejo}
+              onDesfazerCompra={desfazerCompraDesejo}
+              onGuardar={perfil === "pessoal" ? guardarParaDesejo : null}
+              onAviso={(texto) => mostrarAviso(texto)}
             />
           )}
 

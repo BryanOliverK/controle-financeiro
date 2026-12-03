@@ -357,6 +357,13 @@ const CAMINHOS = {
       <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
     </>
   ),
+  carrinho: (
+    <>
+      <path d="M3 4h2.2l2 11h10.4l2-8H6.2" />
+      <circle cx="9" cy="19.5" r="1.4" />
+      <circle cx="17" cy="19.5" r="1.4" />
+    </>
+  ),
   grupo: (
     <>
       <circle cx="9" cy="8.5" r="3.5" />

@@ -4,6 +4,17 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.32.0",
+    titulo: "Desejos: o seu carrinho",
+    itens: [
+      "Nova tela Desejos: guarde o que quer comprar com nome, preço, link, foto e observação",
+      "E se eu comprar? Veja o saldo, a previsão do mês, a meta e o orçamento depois da compra, com um aviso de cabe, aperta ou não cabe",
+      "Ao comprar, confirme o valor pago e escolha se desconta do saldo (conta, cartão e parcelas); dá para desfazer",
+      "Opção de esperar 7 dias antes de decidir, e o contador Dinheiro que não saiu para o que você desistiu de comprar",
+      "Guardar para isso cria uma caixinha com o valor do item como meta"
+    ]
+  },
+  {
     versao: "1.31.0",
     titulo: "Privacidade, termos e visual novo",
     itens: [

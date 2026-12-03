@@ -1,0 +1,259 @@
+/* ========================= */
+/* DESEJOS (o carrinho)      */
+/* ========================= */
+
+.dsj { display: flex; flex-direction: column; gap: 0; }
+
+.dsj-totais {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.dsj-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+}
+
+.dsj-total span { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.dsj-total strong { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dsj-total small { font-size: 12px; color: var(--text-muted); }
+
+.dsj-evitado { background: color-mix(in srgb, var(--entrada) 10%, var(--surface-2)); border-color: color-mix(in srgb, var(--entrada) 28%, var(--border)); }
+.dsj-evitado strong { color: var(--entrada); }
+
+.dsj-aviso { margin: 12px 0 0; font-size: 13px; color: var(--text-muted); }
+
+/* ----- Abas ----- */
+
+.dsj-abas {
+  display: flex;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 4px;
+  padding: 4px;
+  margin: 4px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-2);
+}
+
+.dsj-abas button {
+  flex: 1 1 0;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dsj-abas button span {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text-muted) 18%, transparent);
+  font-size: 12px;
+  text-align: center;
+}
+
+.dsj-abas button.ativo { background-color: var(--brand); color: var(--on-brand); }
+.dsj-abas button.ativo span { background-color: rgba(255, 255, 255, 0.25); }
+
+/* ----- Itens ----- */
+
+.dsj-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.dsj-item {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dsj-item.selecionado {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.dsj-item.resolvido { opacity: 0.92; }
+
+.dsj-foto {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  overflow: hidden;
+}
+
+.dsj-foto.grande { width: 96px; height: 96px; flex-shrink: 0; }
+
+.dsj-foto img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+
+.dsj-info { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.dsj-linha1 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+
+.dsj-nome { font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+
+.dsj-preco { font-size: 17px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.dsj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--text-muted); }
+
+.dsj-loja { color: var(--brand); font-weight: 700; text-decoration: none; }
+.dsj-loja:hover { text-decoration: underline; }
+
+.dsj-selo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--entrada) 14%, transparent);
+  color: var(--entrada);
+  font-weight: 700;
+}
+
+.dsj-nota { margin: 0; font-size: 13.5px; color: var(--text); }
+
+.dsj-espera { margin: 0; font-size: 13px; font-weight: 600; color: #b7791f; }
+
+.modo-escuro .dsj-espera { color: #e0a100; }
+
+.dsj-pergunta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, #e0a100 14%, transparent);
+  border: 1px solid color-mix(in srgb, #e0a100 40%, transparent);
+  font-size: 13.5px;
+}
+
+.dsj-pergunta div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.dsj-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+
+.dsj-acoes button,
+.dsj-pergunta button,
+.dsj-foto-campo button {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.dsj-acoes button:hover,
+.dsj-pergunta button:hover,
+.dsj-foto-campo button:hover { border-color: var(--brand); }
+
+.dsj-acoes button:active { transform: scale(0.97); }
+
+.dsj-acoes .dsj-principal { background-color: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+
+.dsj-acoes .dsj-apagar { margin-left: auto; padding: 7px 9px; color: var(--saida); }
+
+.dsj-marcar { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.dsj-marcar input { width: 18px; height: 18px; accent-color: var(--brand); }
+
+/* ----- Simulador ----- */
+
+.dsj-veredito {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+}
+
+.dsj-veredito strong { font-size: 16px; font-weight: 800; }
+.dsj-veredito span { font-size: 13.5px; }
+
+.dsj-veredito.dsj-ok { background: color-mix(in srgb, var(--entrada) 13%, transparent); border-color: color-mix(in srgb, var(--entrada) 40%, transparent); }
+.dsj-veredito.dsj-ok strong { color: var(--entrada); }
+.dsj-veredito.dsj-alerta { background: color-mix(in srgb, #e0a100 15%, transparent); border-color: color-mix(in srgb, #e0a100 45%, transparent); }
+.dsj-veredito.dsj-alerta strong { color: #b7791f; }
+.modo-escuro .dsj-veredito.dsj-alerta strong { color: #e0a100; }
+.dsj-veredito.dsj-estouro { background: color-mix(in srgb, var(--saida) 13%, transparent); border-color: color-mix(in srgb, var(--saida) 40%, transparent); }
+.dsj-veredito.dsj-estouro strong { color: var(--saida); }
+
+.dsj-linhas { margin: 0 0 8px; display: flex; flex-direction: column; }
+
+.dsj-linhas > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.dsj-linhas > div:last-child { border-bottom: none; }
+.dsj-linhas dt { color: var(--text-muted); font-weight: 600; }
+.dsj-linhas dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsj-linhas dd i { font-style: normal; color: var(--text-muted); margin: 0 4px; }
+.dsj-linhas dd b { font-weight: 800; }
+.dsj-linhas dd b.neg { color: var(--saida); }
+
+/* ----- Formulário e janela ----- */
+
+.dsj-foto-campo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dsj-foto-campo > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; min-width: 180px; }
+.dsj-foto-campo .rel-sub { flex-basis: 100%; margin: 0; }
+
+.dsj-form-botoes { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+.dsj .plan-entrada select,
+.dsj .plan-entrada input[type="date"],
+.dsj-janela .plan-entrada select,
+.dsj-janela .plan-entrada input[type="date"] {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.dsj-janela { max-height: 92vh; overflow-y: auto; }
+
+@media (max-width: 640px) {
+  .dsj-totais { grid-template-columns: 1fr; }
+  .dsj-abas button { padding: 8px 6px; font-size: 13px; gap: 4px; }
+  .dsj-item { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+  .dsj-foto { width: 72px; height: 72px; }
+  .dsj-linha1 { flex-direction: column; gap: 2px; }
+  .dsj-linhas > div { flex-direction: column; gap: 2px; }
+  .dsj-linhas dd { text-align: left; }
+}
