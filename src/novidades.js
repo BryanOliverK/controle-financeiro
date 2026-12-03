@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.31.0",
+    titulo: "Privacidade, termos e visual novo",
+    itens: [
+      "Nova página de Privacidade e Termos de uso: abre pelo login, pelo Perfil ou pelos endereços #privacidade e #termos",
+      "O gráfico de gastos por categoria virou uma rosca em 3D: passe o mouse (ou toque) numa fatia para ver o valor no centro",
+      "Barras com relevo, cartões com brilho e profundidade, barras de progresso animadas e uma luz suave no fundo",
+      "Tudo isso se desliga no Modo leve e para quem pede menos movimento no aparelho"
+    ]
+  },
+  {
     versao: "1.30.0",
     titulo: "Grupos de despesas divididas",
     itens: [

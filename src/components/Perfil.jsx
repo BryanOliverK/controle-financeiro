@@ -318,6 +318,17 @@ function Perfil({
       {bloqueio && <BloqueioConfig b={bloqueio} onAviso={onAviso} />}
 
       <div className="perfil-bloco">
+        <h3>Privacidade e termos</h3>
+
+        <p className="perfil-nota">Veja como seus dados são usados, seus direitos e as regras de uso do app.</p>
+
+        <p className="perfil-links-legais">
+          <a href="#privacidade">Política de privacidade</a>
+          <a href="#termos">Termos de uso</a>
+        </p>
+      </div>
+
+      <div className="perfil-bloco">
         <h3>Segurança</h3>
 
         <div className="perfil-acoes">

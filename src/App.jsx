@@ -20,6 +20,7 @@ import BoasVindas from './components/BoasVindas'
 import Icone from './components/Icone'
 import Vazio from './components/Vazio'
 import Login from './components/Login'
+import Legal from './components/Legal'
 import TelaCarregando from './components/TelaCarregando'
 import TelaIntro from './components/TelaIntro'
 
@@ -112,6 +113,7 @@ import './login.css'
 import './carregando.css'
 import './intro.css'
 import './recursos.css'
+import './fx2.css'
 
 // data vazia = hoje (o formulário mostra a data de hoje e resolve ao salvar)
 
@@ -182,7 +184,7 @@ const ABAS = [
   { id: "perfil", icone: "perfil", nome: "Perfil", grupo: "conta", rodape: true }
 ]
 
-function App() {
+function AppPrincipal() {
 
   // Estados da tela
 
@@ -2317,6 +2319,15 @@ function App() {
 
     {/* A intro continua por cima enquanto sai, revelando o app */}
     {noIntro}
+    </>
+  )
+}
+
+function App() {
+  return (
+    <>
+      <AppPrincipal />
+      <Legal />
     </>
   )
 }

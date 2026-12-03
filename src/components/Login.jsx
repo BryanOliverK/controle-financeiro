@@ -218,6 +218,10 @@ function Login({
             </button>
           )}
 
+          <p className="lg-legal">
+            Ao continuar, você concorda com os <a href="#termos">Termos de uso</a> e a <a href="#privacidade">Política de privacidade</a>.
+          </p>
+
         </section>
 
         {/* Painel lateral: convida a trocar de modo e desliza para o lado oposto */}
