@@ -1,4 +1,3 @@
-import Icone from "./Icone"
 import { brl } from "../utils/formatar"
 import { statusMeta } from "../utils/metaGeral"
 
@@ -11,41 +10,39 @@ function MetaCartao({ gasto, meta, onAjustar }) {
     return null
   }
 
+  const pct = Math.min(100, status.porcentagem)
+
   return (
-    <div className={`meta-cartao ${status.nivel}`}>
+    <section className={`meta-cartao ${status.nivel}`}>
 
       <div className="meta-topo">
-        <span className="meta-titulo"><Icone nome="alvo" tamanho={18} /> Meta de gastos do mês</span>
+        <h2>Meta de gastos do mês</h2>
 
         <button type="button" className="link-ver-todas" onClick={onAjustar}>
           Ajustar
-          <Icone nome="chevronDireita" tamanho={16} />
         </button>
       </div>
 
-      <div className="meta-valores">
-        <strong className="valor-privado">{brl(gasto)}</strong>
-        <span className="valor-privado">de {brl(meta)}</span>
-      </div>
+      <p className="meta-pct valor-privado">{Math.floor(status.porcentagem)}%</p>
 
       <div
-        className="orc-barra"
+        className="meta-tiras"
         role="progressbar"
         aria-label="Meta de gastos do mês"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.min(100, Math.round(status.porcentagem))}
+        aria-valuenow={Math.round(pct)}
       >
-        <div className="orc-progresso" style={{ width: `${Math.min(100, status.porcentagem)}%` }} />
+        <i style={{ width: `${pct}%` }} />
       </div>
 
       <small className="meta-situacao">
         {status.nivel === "estourado"
-          ? <>Passou <b className="valor-privado">{brl(-status.restante)}</b> da meta</>
-          : <>Restam <b className="valor-privado">{brl(status.restante)}</b> ({Math.floor(status.porcentagem)}% usado)</>}
+          ? <>Passou <b className="valor-privado">{brl(-status.restante)}</b> da meta de {brl(meta)}</>
+          : <>Faltam <b className="valor-privado">{brl(status.restante)}</b> para os {brl(meta)}</>}
       </small>
 
-    </div>
+    </section>
   )
 }
 

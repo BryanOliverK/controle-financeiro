@@ -101,42 +101,53 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
 
   return (
     <div className="dsj">
-      <section className="rel-bloco" aria-labelledby="dsj-titulo">
-        <div className="rel-topo">
-          <h3 id="dsj-titulo">Meus desejos</h3>
+      <div className="dsj-abas" role="tablist">
+        {ABAS.map((a) => (
           <button
+            key={a.id}
             type="button"
-            className="neg-salvar"
-            onClick={() => { setEditandoId(""); setFormAberto(true) }}
-            disabled={!podeAdicionar(lista, perfil)}
+            role="tab"
+            aria-selected={aba === a.id}
+            className={aba === a.id ? "ativo" : ""}
+            onClick={() => setAba(a.id)}
           >
-            Adicionar item
+            {a.nome} <span>{contagem(a.id)}</span>
           </button>
-        </div>
+        ))}
+      </div>
 
-        <p className="rel-sub">Guarde o que você quer comprar, veja se cabe no seu mês e, quando comprar, registre aqui.</p>
-
-        <div className="dsj-totais">
-          <div className="dsj-total">
-            <span>Falta comprar</span>
-            <strong>{brl(totais.quero)}</strong>
-            <small>{contar(totais.qtdQuero, "item", "itens")}</small>
-          </div>
+      <div className="dsj-totais">
+        {aba === "comprei" ? (
           <div className="dsj-total">
             <span>Já comprei</span>
-            <strong>{brl(totais.comprado)}</strong>
+            <strong className="valor-privado">{brl(totais.comprado)}</strong>
           </div>
-          <div className="dsj-total dsj-evitado">
-            <span>Dinheiro que não saiu</span>
-            <strong>{brl(totais.evitado)}</strong>
-            <small>{contar(totais.qtdEvitado, "desistência", "desistências")}</small>
+        ) : (
+          <div className="dsj-total">
+            <span>Falta comprar</span>
+            <strong className="valor-privado">{brl(totais.quero)}</strong>
           </div>
-        </div>
-
-        {!podeAdicionar(lista, perfil) && (
-          <p className="dsj-aviso">Você chegou ao limite de {MAX_DESEJOS} itens em "Quero". Compre, desista ou apague algum para adicionar outro.</p>
         )}
-      </section>
+        <div className="dsj-total dsj-evitado">
+          <span>Dinheiro que não saiu</span>
+          <strong className="valor-privado">{brl(totais.evitado)}</strong>
+        </div>
+      </div>
+
+      <div className="dsj-novo">
+        <button
+          type="button"
+          className="btn-contorno"
+          onClick={() => { setEditandoId(""); setFormAberto(true) }}
+          disabled={!podeAdicionar(lista, perfil)}
+        >
+          + Adicionar item
+        </button>
+      </div>
+
+      {!podeAdicionar(lista, perfil) && (
+        <p className="dsj-aviso">Você chegou ao limite de {MAX_DESEJOS} itens em "Quero". Compre, desista ou apague algum para adicionar outro.</p>
+      )}
 
       {formAberto && (
         <FormularioDesejo
@@ -160,20 +171,16 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
       )}
 
       {simulacao && (
-        <section className="rel-bloco dsj-simulador" aria-labelledby="dsj-sim" ref={refSimulador}>
-          <div className="rel-topo">
-            <h3 id="dsj-sim">E se eu comprar?</h3>
-            <button type="button" className="grp-link" onClick={() => setSelecionados(new Set())}>Limpar seleção</button>
-          </div>
+        <section className="dsj-simulador" aria-labelledby="dsj-sim" ref={refSimulador}>
+          <span className={`dsj-carimbo dsj-${VEREDITOS[simulacao.veredito].classe}`} role="status">{VEREDITOS[simulacao.veredito].titulo}</span>
 
-          <p className="rel-sub">
-            {contar(escolhidos.length, "item", "itens")} somando <strong>{brl(simulacao.total)}</strong>
+          <h3 id="dsj-sim">E se eu comprar?</h3>
+
+          <p className="dsj-sim-itens">
+            {escolhidos.length === 1 ? escolhidos[0].nome : contar(escolhidos.length, "item", "itens")}
+            <br />
+            <span className="valor-privado">{brl(simulacao.total)}</span>
           </p>
-
-          <div className={`dsj-veredito dsj-${VEREDITOS[simulacao.veredito].classe}`} role="status">
-            <strong>{VEREDITOS[simulacao.veredito].titulo}</strong>
-            <span>{VEREDITOS[simulacao.veredito].texto}</span>
-          </div>
 
           <dl className="dsj-linhas">
             <div>
@@ -183,14 +190,14 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
 
             {simulacao.previstoDepois !== null && (
               <div>
-                <dt>Previsão do fim do mês</dt>
+                <dt>Previsão do mês</dt>
                 <dd className="valor-privado">{brl(contexto.saldoPrevisto)} <i aria-hidden="true">→</i> <b className={simulacao.previstoDepois < 0 ? "neg" : ""}>{brl(simulacao.previstoDepois)}</b></dd>
               </div>
             )}
 
             {simulacao.meta && (
               <div>
-                <dt>Meta de gastos do mês</dt>
+                <dt>Meta de gastos</dt>
                 <dd>{statusTexto(simulacao.meta.antes)} <i aria-hidden="true">→</i> <b className={simulacao.meta.depois.nivel === "estourado" ? "neg" : ""}>{statusTexto(simulacao.meta.depois)}</b></dd>
               </div>
             )}
@@ -203,29 +210,14 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
             ))}
           </dl>
 
-          <p className="rel-sub">É uma simulação: nada é lançado até você confirmar a compra.</p>
+          <p className="dsj-sim-rodape">
+            {VEREDITOS[simulacao.veredito].texto} Simulação: nada é lançado até você confirmar a compra.
+            {" "}<button type="button" className="grp-link" onClick={() => setSelecionados(new Set())}>Limpar seleção</button>
+          </p>
         </section>
       )}
 
-      <section className="rel-bloco" aria-labelledby="dsj-lista">
-        <div className="rel-topo">
-          <h3 id="dsj-lista">Lista</h3>
-        </div>
-
-        <div className="dsj-abas" role="tablist">
-          {ABAS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              role="tab"
-              aria-selected={aba === a.id}
-              className={aba === a.id ? "ativo" : ""}
-              onClick={() => setAba(a.id)}
-            >
-              {a.nome} <span>{contagem(a.id)}</span>
-            </button>
-          ))}
-        </div>
+      <section className="dsj-lista-bloco" aria-label="Lista">
 
         {mostrados.length === 0 ? (
           <Vazio
@@ -314,21 +306,26 @@ function CartaoDesejo({ d, perfil, selecionado, onAlternar, onSimular, onComprar
   const cat = infoCategoria(d.categoria)
   const faltam = diasDeEspera(d, agora())
   const acabou = esperaAcabou(d, agora())
+  const [aberto, setAberto] = useState(false)
+  const mostrarAcoes = aberto || selecionado || acabou || d.estado !== "quero"
 
   return (
-    <li className={`dsj-item${selecionado ? " selecionado" : ""}${d.estado !== "quero" ? " resolvido" : ""}`}>
-      <div className="dsj-foto">
+    <li
+      className={`dsj-item${selecionado ? " selecionado" : ""}${d.estado !== "quero" ? " resolvido" : ""}`}
+      onClick={(e) => { if (!e.target.closest("a, button, input, label")) setAberto((v) => !v) }}
+    >
+      <div className="dsj-foto" style={{ "--cor": cat?.cor }}>
         {d.foto ? <img src={d.foto} alt="" /> : <Icone nome="carrinho" tamanho={26} />}
       </div>
 
       <div className="dsj-info">
-        <div className="dsj-linha1">
-          <strong className="dsj-nome">{d.nome}</strong>
-          <b className="dsj-preco">{brl(d.estado === "comprei" && d.compra ? d.compra.valor : d.preco)}</b>
-        </div>
+        <strong className="dsj-nome"><button type="button" aria-expanded={mostrarAcoes} onClick={() => setAberto((v) => !v)}>{d.nome}</button></strong>
+
+        {d.link && <a href={d.link} target="_blank" rel="noopener noreferrer" className="dsj-loja">{loja || "Abrir link"}</a>}
+
+        <b className="dsj-preco valor-privado">{brl(d.estado === "comprei" && d.compra ? d.compra.valor : d.preco)}</b>
 
         <div className="dsj-meta">
-          {d.link && <a href={d.link} target="_blank" rel="noopener noreferrer" className="dsj-loja">{loja || "Abrir link"} ↗</a>}
           {cat && <span>{cat.nome}</span>}
           {d.estado === "comprei" && d.compra && <span>Comprei em {dataCurta(d.compra.data)}{d.compra.valor !== d.preco ? ` (era ${brl(d.preco)})` : ""}</span>}
           {d.estado === "comprei" && d.compra && d.compra.transacaoIds.length > 0 && <span className="dsj-selo">Descontado do saldo</span>}
@@ -352,29 +349,30 @@ function CartaoDesejo({ d, perfil, selecionado, onAlternar, onSimular, onComprar
           </div>
         )}
 
-        <div className="dsj-acoes">
-          {d.estado === "quero" && (
-            <>
-              <label className="dsj-marcar">
-                <input type="checkbox" checked={selecionado} onChange={onAlternar} />
-                Somar na simulação
-              </label>
-              <button type="button" onClick={onSimular}>Simular</button>
-              <button type="button" className="dsj-principal" onClick={onComprar}>Comprei</button>
-              {onGuardar && perfil === "pessoal" && <button type="button" onClick={onGuardar}>Guardar para isso</button>}
-              <button type="button" onClick={onEditar}>Editar</button>
-              {faltam === 0 && !acabou && <button type="button" onClick={onDesistir}>Desisti</button>}
-            </>
-          )}
-
-          {d.estado === "comprei" && <button type="button" onClick={onDesfazer}>Desfazer compra</button>}
-          {d.estado === "desisti" && <button type="button" onClick={onRetomar}>Quero de novo</button>}
-
-          <button type="button" className="dsj-apagar" onClick={onApagar} aria-label={`Apagar ${d.nome}`}>
-            <Icone nome="lixeira" tamanho={16} />
-          </button>
-        </div>
       </div>
+
+      {mostrarAcoes && <div className="dsj-acoes">
+        {d.estado === "quero" && (
+          <>
+            <label className="dsj-marcar">
+              <input type="checkbox" checked={selecionado} onChange={onAlternar} />
+              Somar na simulação
+            </label>
+            <button type="button" onClick={onSimular}>Simular</button>
+            <button type="button" className="dsj-principal" onClick={onComprar}>Comprei</button>
+            {onGuardar && perfil === "pessoal" && <button type="button" onClick={onGuardar}>Guardar para isso</button>}
+            <button type="button" onClick={onEditar}>Editar</button>
+            {faltam === 0 && !acabou && <button type="button" onClick={onDesistir}>Desisti</button>}
+          </>
+        )}
+
+        {d.estado === "comprei" && <button type="button" onClick={onDesfazer}>Desfazer compra</button>}
+        {d.estado === "desisti" && <button type="button" onClick={onRetomar}>Quero de novo</button>}
+
+        <button type="button" className="dsj-apagar" onClick={onApagar} aria-label={`Apagar ${d.nome}`}>
+          <Icone nome="lixeira" tamanho={16} />
+        </button>
+      </div>}
     </li>
   )
 }

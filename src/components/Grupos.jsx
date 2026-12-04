@@ -3,7 +3,7 @@ import Icone from "./Icone"
 import Vazio from "./Vazio"
 import ConfirmarAcao from "./ConfirmarAcao"
 import { useGrupos } from "../hooks/useGrupos"
-import { brl } from "../utils/formatar"
+import { brl, contar } from "../utils/formatar"
 import { iniciais, primeiroNome } from "../utils/perfil"
 import {
   MAX_MEMBROS,
@@ -150,7 +150,7 @@ function Grupos({ usuario, onLancarParte, onAviso }) {
   return (
     <div className="grp">
       <button type="button" className="grp-voltar" onClick={() => g.abrir("")}>
-        <Icone nome="voltar" tamanho={16} /> Todos os grupos
+        <span className="grp-voltar-seta"><Icone nome="chevronDireita" tamanho={18} /></span> Grupos
       </button>
 
       {g.erro && <p className="grp-erro" role="alert">{g.erro}</p>}
@@ -179,6 +179,8 @@ function Grupos({ usuario, onLancarParte, onAviso }) {
   )
 }
 
+const CORES_AVATAR = ["#2f6fb5", "#7a5aa8", "#c27a3b", "#5e8ca3", "#0b8f6c", "#c5362e"]
+
 function DetalheGrupo({ g, meuUid, meuNome, nome, uids, saldos, acertos, meuSaldo, onLancarParte, onAviso }) {
   const [descricao, setDescricao] = useState("")
   const [valor, setValor] = useState("")
@@ -192,8 +194,10 @@ function DetalheGrupo({ g, meuUid, meuNome, nome, uids, saldos, acertos, meuSald
   const [convite, setConvite] = useState(null)
   const [apagar, setApagar] = useState(null)
   const [confirmando, setConfirmando] = useState("")
+  const [novaAberta, setNovaAberta] = useState(false)
 
   const souCriador = g.grupo.criador === meuUid
+  const maiorSaldo = Math.max(0, ...g.membros.map((m) => Math.abs(saldos[m.uid] || 0)))
   const total = totalGasto(g.lancamentos)
 
   // Quem entrou depois ainda não tem marca: conta como participante por padrão
@@ -278,42 +282,122 @@ function DetalheGrupo({ g, meuUid, meuNome, nome, uids, saldos, acertos, meuSald
 
   return (
     <>
-      <section className="rel-bloco" aria-labelledby="grp-titulo">
-        <div className="rel-topo"><h3 id="grp-titulo">{g.grupo.nome}</h3></div>
+      <header className="grp-topo">
+        <h2 className="grp-titulo" id="grp-titulo">{g.grupo.nome}</h2>
 
-        <ul className="grp-membros" aria-label="Membros">
-          {g.membros.map((m) => (
-            <li key={m.uid}>
-              <span className="grp-avatar" aria-hidden="true">{iniciais(m.nome, "")}</span>
-              {m.uid === meuUid ? `${m.nome} (você)` : m.nome}
-            </li>
-          ))}
-        </ul>
-
-        <p className="rel-sub">Total gasto no grupo: <strong>{brl(total)}</strong></p>
-      </section>
-
-      <section className="rel-bloco" aria-labelledby="grp-saldo">
-        <div className="rel-topo"><h3 id="grp-saldo">Quem deve quem</h3></div>
-
-        <p className={meuSaldo < -0.004 ? "grp-saldo grp-deve" : meuSaldo > 0.004 ? "grp-saldo grp-recebe" : "grp-saldo"}>{texto}</p>
-
-        {acertos.length > 0 && (
-          <ul className="grp-acertos">
-            {acertos.map((a) => (
-              <li key={`${a.de}-${a.para}`}>
-                <span>{nome(a.de)} → {nome(a.para)}: <strong>{brl(a.valor)}</strong></span>
-
-                <button type="button" onClick={() => registrarAcerto(a)}>Registrar que foi pago</button>
-              </li>
+        <div className="grp-membros-linha" aria-label="Membros">
+          <span className="grp-avatares">
+            {g.membros.map((m, i) => (
+              <span key={m.uid} className="grp-av" style={{ background: CORES_AVATAR[i % CORES_AVATAR.length] }} title={m.uid === meuUid ? `${m.nome} (você)` : m.nome}>
+                {iniciais(m.nome, "").slice(0, 1)}
+              </span>
             ))}
-          </ul>
-        )}
+          </span>
+          <span className="grp-quantos">{contar(g.membros.length, "pessoa", "pessoas")}</span>
+        </div>
+      </header>
 
-        {acertos.length === 0 && g.lancamentos.length > 0 && <p className="rel-sub">Está tudo acertado.</p>}
+      <section className="grp-saldo-bloco" aria-labelledby="grp-saldo">
+        <p className="grp-rotulo" id="grp-saldo">
+          {meuSaldo > 0.004 ? "No total, você tem a receber" : meuSaldo < -0.004 ? "No total, você deve" : "Tudo certo: ninguém deve nada"}
+        </p>
+
+        <p className={meuSaldo < -0.004 ? "grp-saldo grp-deve" : meuSaldo > 0.004 ? "grp-saldo grp-recebe" : "grp-saldo"}>
+          <span className="valor-privado">{brl(Math.abs(meuSaldo))}</span>
+        </p>
+
+        {maiorSaldo > 0.004 && (
+          <div className="grp-eixo" role="list" aria-label="Saldo de cada pessoa">
+            {g.membros.map((m) => {
+              const v = saldos[m.uid] || 0
+              const larg = Math.round((Math.abs(v) / maiorSaldo) * 62)
+              const positivo = v > 0.004
+              const negativo = v < -0.004
+
+              return (
+                <div className="grp-pessoa" role="listitem" key={m.uid}>
+                  <span className="grp-pessoa-nome">{m.uid === meuUid ? `${m.nome} (você)` : m.nome}</span>
+
+                  {negativo && (
+                    <>
+                      <span className="grp-barra grp-esq"><i style={{ width: `${larg}%` }} /></span>
+                      <span className="grp-valor valor-privado" style={{ right: `calc(50% + ${larg / 2}% + 8px)` }}>−{brl(-v)}</span>
+                    </>
+                  )}
+
+                  {positivo && (
+                    <>
+                      <span className="grp-barra grp-dir"><i style={{ width: `${larg}%` }} /></span>
+                      <span className="grp-valor valor-privado" style={{ left: `calc(50% + ${larg / 2}% + 8px)` }}>+{brl(v)}</span>
+                    </>
+                  )}
+
+                  {!positivo && !negativo && <span className="grp-valor grp-quites" style={{ left: "calc(50% + 12px)" }}>quites</span>}
+                </div>
+              )
+            })}
+          </div>
+        )}
       </section>
 
-      <section className="rel-bloco" aria-labelledby="grp-nova">
+      <section className="grp-bloco" aria-labelledby="grp-quem-paga">
+        <h3 className="grp-sec" id="grp-quem-paga">Quem paga quem</h3>
+
+        {acertos.map((a) => (
+          <div className="grp-acerto-linha" key={`${a.de}-${a.para}`}>
+            <div>
+              <b>{nome(a.de)}</b> paga <b>{nome(a.para)}</b>
+              <span className="grp-acerto-valor valor-privado">{brl(a.valor)}</span>
+            </div>
+            <button type="button" className="btn-contorno" onClick={() => registrarAcerto(a)}>Registrar pagamento</button>
+          </div>
+        ))}
+
+        {acertos.length === 0 && <p className="rel-sub">{g.lancamentos.length > 0 ? "Está tudo acertado." : "Quando houver despesas, aparece aqui quem paga quem."}</p>}
+      </section>
+
+
+
+      <section className="grp-bloco" aria-labelledby="grp-hist">
+        <h3 className="grp-sec" id="grp-hist">Despesas do grupo</h3>
+
+        {g.lancamentos.length === 0 && <p className="rel-sub">Nenhuma despesa ainda. Adicione a primeira abaixo.</p>}
+
+        {g.lancamentos.map((l) => (
+          <div key={l.id} className={l.tipo === "acerto" ? "grp-linha grp-acerto" : "grp-linha"}>
+            <div className="grp-linha-topo">
+              <span className="grp-linha-nome">
+                {l.tipo === "acerto" ? `${nome(l.de)} pagou ${nome(l.para)}` : l.descricao}
+                {l.tipo !== "acerto" && <small>{nome(l.pagoPor)} pagou</small>}
+              </span>
+              <i className="pontos" />
+              <span className="grp-linha-valor valor-privado">{brl(l.valor)}</span>
+            </div>
+
+            <div className="grp-linha-baixo">
+              <small>
+                {l.tipo !== "acerto" && <>sua parte {brl(l.divisao[meuUid] || 0)} · </>}
+                {dataCurta(l.data)}
+              </small>
+
+              {l.tipo === "despesa" && onLancarParte && (l.divisao[meuUid] || 0) > 0 && (
+                <button type="button" className="grp-link" onClick={() => onLancarParte({ descricao: `${l.descricao} (${g.grupo.nome})`, valor: l.divisao[meuUid], data: l.data })}>
+                  Lançar minha parte
+                </button>
+              )}
+
+              <button type="button" className="grp-link grp-apagar" aria-label={`Apagar ${l.tipo === "acerto" ? "acerto" : l.descricao}`} onClick={() => setApagar(l)}>
+                <Icone nome="lixeira" tamanho={14} />
+              </button>
+            </div>
+          </div>
+        ))}
+
+        <button type="button" className="btn-contorno largo" aria-expanded={novaAberta} onClick={() => setNovaAberta((v) => !v)}>
+          Nova despesa
+        </button>
+
+      {novaAberta && <section className="rel-bloco" aria-labelledby="grp-nova">
         <div className="rel-topo"><h3 id="grp-nova">Nova despesa</h3></div>
 
         <form className="grp-form" onSubmit={salvarDespesa}>
@@ -401,74 +485,33 @@ function DetalheGrupo({ g, meuUid, meuNome, nome, uids, saldos, acertos, meuSald
 
           <button type="submit" className="neg-salvar" disabled={ocupado}>Adicionar despesa</button>
         </form>
+      </section>}
       </section>
 
-      <section className="rel-bloco" aria-labelledby="grp-hist">
-        <div className="rel-topo"><h3 id="grp-hist">Lançamentos</h3></div>
-
-        {g.lancamentos.length === 0 ? (
-          <p className="rel-sub">Nenhuma despesa ainda. Adicione a primeira acima.</p>
-        ) : (
-          <ul className="grp-hist">
-            {g.lancamentos.map((l) => (
-              <li key={l.id} className={l.tipo === "acerto" ? "grp-item grp-acerto" : "grp-item"}>
-                <div className="grp-item-info">
-                  {l.tipo === "acerto" ? (
-                    <strong>{nome(l.de)} pagou {nome(l.para)}</strong>
-                  ) : (
-                    <>
-                      <strong>{l.descricao}</strong>
-                      <small>{nome(l.pagoPor)} pagou · sua parte {brl(l.divisao[meuUid] || 0)}</small>
-                    </>
-                  )}
-
-                  <small>{dataCurta(l.data)}</small>
-                </div>
-
-                <div className="grp-item-dir">
-                  <b>{brl(l.valor)}</b>
-
-                  <div className="grp-item-acoes">
-                    {l.tipo === "despesa" && onLancarParte && (l.divisao[meuUid] || 0) > 0 && (
-                      <button type="button" onClick={() => onLancarParte({ descricao: `${l.descricao} (${g.grupo.nome})`, valor: l.divisao[meuUid], data: l.data })}>
-                        Lançar minha parte
-                      </button>
-                    )}
-
-                    <button type="button" className="grp-apagar" aria-label={`Apagar ${l.tipo === "acerto" ? "acerto" : l.descricao}`} onClick={() => setApagar(l)}>
-                      <Icone nome="lixeira" tamanho={16} />
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="rel-bloco" aria-labelledby="grp-conv">
-        <div className="rel-topo"><h3 id="grp-conv">Convidar alguém</h3></div>
-
-        {uids.length >= MAX_MEMBROS ? (
-          <p className="rel-sub">O grupo já está com {MAX_MEMBROS} pessoas.</p>
-        ) : convite ? (
-          <div className="grp-convite">
-            <p className="rel-sub">Mande este código. Vale por 7 dias e dá para usar mais de uma vez.</p>
-
-            <strong className="grp-codigo" aria-label="Código de convite">{formatarCodigo(convite.codigo)}</strong>
-
-            <div className="grp-convite-acoes">
-              <button type="button" className="neg-salvar" onClick={copiar}>Copiar convite</button>
-              <button type="button" className="grp-link" onClick={cancelarConvite}>Cancelar convite</button>
-            </div>
+      {uids.length >= MAX_MEMBROS ? (
+        <p className="rel-sub">O grupo já está com {MAX_MEMBROS} pessoas.</p>
+      ) : (
+        <section className="grp-ingresso" aria-labelledby="grp-conv">
+          <div>
+            <small id="grp-conv">{convite ? "Convide alguém com este código" : "Convidar alguém"}</small>
+            {convite
+              ? <strong className="grp-codigo" aria-label="Código de convite">{formatarCodigo(convite.codigo)}</strong>
+              : <span className="grp-ingresso-texto">Gere um código e mande por WhatsApp.</span>}
           </div>
-        ) : (
-          <>
-            <p className="rel-sub">Gere um código e mande por WhatsApp. A pessoa digita em Grupos → Entrar com um código.</p>
-            <button type="button" className="neg-salvar" onClick={gerarConvite}>Gerar código de convite</button>
-          </>
-        )}
-      </section>
+
+          {convite
+            ? <button type="button" className="btn-contorno claro" onClick={copiar}><Icone nome="copiar" tamanho={16} /> Copiar</button>
+            : <button type="button" className="btn-contorno claro" onClick={gerarConvite}>Gerar código</button>}
+
+          <div className="grp-picote" />
+
+          <div className="grp-ingresso-rodape">
+            {convite
+              ? <>Vale por 7 dias. Só entra quem tiver o código. <button type="button" className="grp-link" onClick={cancelarConvite}>Cancelar convite</button></>
+              : "Vale por 7 dias. A pessoa digita em Grupos → Entrar com um código."}
+          </div>
+        </section>
+      )}
 
       <section className="rel-bloco" aria-labelledby="grp-sair">
         <div className="rel-topo"><h3 id="grp-sair">Sair do grupo</h3></div>

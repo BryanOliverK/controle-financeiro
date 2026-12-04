@@ -3,14 +3,14 @@
 // tipo: "ambos" aparece para entrada e saída; "entrada" só para entradas.
 
 export const CATEGORIAS = {
-  alimentacao: { nome: "Alimentação", icone: "alimentacao", cor: "#f59e0b", tipo: "ambos" },
-  lazer: { nome: "Lazer", icone: "lazer", cor: "#8b5cf6", tipo: "ambos" },
-  casa: { nome: "Casa", icone: "casa", cor: "#3b82f6", tipo: "ambos" },
-  transporte: { nome: "Transporte", icone: "transporte", cor: "#06b6d4", tipo: "ambos" },
-  salario: { nome: "Salário", icone: "salario", cor: "#22c55e", tipo: "entrada" },
-  educacao: { nome: "Educação", icone: "educacao", cor: "#ec4899", tipo: "ambos" },
-  compras: { nome: "Compras", icone: "compras", cor: "#f97316", tipo: "ambos" },
-  outros: { nome: "Outros", icone: "outros", cor: "#94a3b8", tipo: "ambos" }
+  alimentacao: { nome: "Alimentação", icone: "alimentacao", cor: "#d4503a", tipo: "ambos" },
+  lazer: { nome: "Lazer", icone: "lazer", cor: "#7a5aa8", tipo: "ambos" },
+  casa: { nome: "Moradia", icone: "casa", cor: "#2f6fb5", tipo: "ambos" },
+  transporte: { nome: "Transporte", icone: "transporte", cor: "#c27a3b", tipo: "ambos" },
+  salario: { nome: "Salário", icone: "salario", cor: "#0b8f6c", tipo: "entrada" },
+  educacao: { nome: "Educação", icone: "educacao", cor: "#5e8ca3", tipo: "ambos" },
+  compras: { nome: "Compras", icone: "compras", cor: "#e3a21e", tipo: "ambos" },
+  outros: { nome: "Outros", icone: "outros", cor: "#8a909b", tipo: "ambos" }
 }
 
 // Categorias do perfil "Meu negócio" (modo empreendedor). As chaves começam com
@@ -35,7 +35,7 @@ export function definirPerfilCategorias(perfil) {
 // "caixinha" é criada pelo próprio app, o usuário não escolhe no formulário
 const CAIXINHA = { nome: "Caixinha", icone: "caixinha", cor: "#94a3b8" }
 
-export const SEM_CATEGORIA = { nome: "Sem categoria", icone: "outros", cor: "#94a3b8" }
+export const SEM_CATEGORIA = { nome: "Sem categoria", icone: "outros", cor: "#8a909b" }
 
 // Categorias criadas pelo usuário. Ficam guardadas aqui (e no App, que as salva
 // na nuvem) para que lista, formulário e gráfico enxerguem as mesmas categorias.

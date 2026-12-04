@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.34.0",
+    titulo: "Cédula nas telas",
+    itens: [
+      "Início refeito: saudação, saldo em cédula, como o mês deve terminar, últimas transações em recibo, meta e caixinhas",
+      "Gráficos: Para onde foi o dinheiro, com a cédula cortada em tiras por categoria, ranking com a variação sobre o mês anterior e os últimos 6 meses",
+      "Desejos e Grupos com o visual novo: carimbo na simulação, cartões de item, gráfico de quem deve e convite em forma de ingresso",
+      "Menu do celular agora começa como barra embaixo (dá para trocar em Perfil), e as cores das categorias mudaram"
+    ]
+  },
+  {
     versao: "1.33.0",
     titulo: "Visual novo: Cédula",
     itens: [

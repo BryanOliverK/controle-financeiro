@@ -80,3 +80,12 @@ export function resumoDaConta({ transacoes = [], caixinhas = [], contas = [], ca
     dividasAbertas: abertas
   }
 }
+
+// "Boa tarde, Bryan": a saudação muda com a hora do dia
+export function saudacao(nome, agora = new Date()) {
+  const h = agora.getHours()
+  const texto = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"
+  const primeiro = primeiroNome(nome)
+
+  return primeiro ? `${texto}, ${primeiro}` : texto
+}

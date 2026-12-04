@@ -7,7 +7,7 @@ export const ESTILOS_MENU = [
   { id: "barra", nome: "Barra embaixo", texto: "Barra fixa com as telas principais e o botão + no centro." }
 ]
 
-export const ESTILO_MENU_PADRAO = "curva"
+export const ESTILO_MENU_PADRAO = "barra"
 
 // Qualquer coisa guardada que não seja um estilo conhecido vira o padrão
 export function limparEstiloMenu(valor) {

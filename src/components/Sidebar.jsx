@@ -247,6 +247,8 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
     <>
     <aside className={["sidebar", `estilo-${estilo}`, aberto && "aberto", compacto && "compacto"].filter(Boolean).join(" ")}>
 
+      <div className="rail-marca" aria-hidden="true"><span>R$</span></div>
+
       <div
         className="menu-fundo"
         onClick={() => setAberto(false)}

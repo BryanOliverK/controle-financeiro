@@ -1,6 +1,9 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 
 import Header from './components/Header'
+import CaixinhasResumo from './components/CaixinhasResumo'
+import ParaOndeFoi from './components/ParaOndeFoi'
+import Recibo from './components/Recibo'
 import Sidebar from './components/Sidebar'
 import Resumo from './components/Resumo'
 import LancamentoRapido from './components/LancamentoRapido'
@@ -57,7 +60,7 @@ import { semCartao, semOculta } from './utils/historico'
 import { chaveFatura, infoCartao, limparFaturasPagas, registrarCartoes } from './utils/cartoes'
 import { listarCompromissos } from './utils/compromissos'
 import { fotoDeArquivo } from './utils/foto'
-import { iniciais, primeiroNome } from './utils/perfil'
+import { iniciais, primeiroNome, saudacao } from './utils/perfil'
 import { ESTILO_MENU_PADRAO, limparEstiloMenu } from './utils/menu'
 import { preferePoucoMovimento } from './utils/animacao'
 import { infoConta, limparContas, limparTransferencias, registrarContas, semConta, validarTransferencia } from './utils/contas'
@@ -117,6 +120,7 @@ import './recursos.css'
 import './desejos.css'
 import './fx2.css'
 import './cedula.css'
+import './cedula2.css'
 
 // data vazia = hoje (o formulário mostra a data de hoje e resolve ao salvar)
 
@@ -132,10 +136,8 @@ const CARREGAR = {
   Compromissos: () => import('./components/Compromissos'),
   GerenciarCategorias: () => import('./components/GerenciarCategorias'),
   ImportarExtrato: () => import('./components/ImportarExtrato'),
-  Categorias: () => import('./components/Categorias'),
   Caixinhas: () => import('./components/Caixinhas'),
   AjudaAtalhos: () => import('./components/AjudaAtalhos'),
-  ComparacaoMeses: () => import('./components/ComparacaoMeses'),
   Orcamentos: () => import('./components/Orcamentos'),
   MetaGeral: () => import('./components/MetaGeral'),
   ResumoAnual: () => import('./components/ResumoAnual'),
@@ -155,10 +157,8 @@ const Dividas = lazy(CARREGAR.Dividas)
 const Compromissos = lazy(CARREGAR.Compromissos)
 const GerenciarCategorias = lazy(CARREGAR.GerenciarCategorias)
 const ImportarExtrato = lazy(CARREGAR.ImportarExtrato)
-const Categorias = lazy(CARREGAR.Categorias)
 const Caixinhas = lazy(CARREGAR.Caixinhas)
 const AjudaAtalhos = lazy(CARREGAR.AjudaAtalhos)
-const ComparacaoMeses = lazy(CARREGAR.ComparacaoMeses)
 const Orcamentos = lazy(CARREGAR.Orcamentos)
 const MetaGeral = lazy(CARREGAR.MetaGeral)
 const ResumoAnual = lazy(CARREGAR.ResumoAnual)
@@ -469,7 +469,7 @@ function AppPrincipal() {
   )
 
   const ultimasTransacoes = useMemo(
-    () => ordenar(transacoesDoMes, "recentes").slice(0, 3),
+    () => ordenar(transacoesDoMes, "recentes").slice(0, 6),
     [transacoesDoMes]
   )
 
@@ -1830,6 +1830,22 @@ function AppPrincipal() {
     )
   }
 
+  // Topo da tela: o título muda com a aba (no Início é a saudação)
+  const mostrarMes = !["nova", "negocio", "grupos", "desejos", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0
+
+  const nomeMesAtivo = mesAtivo === "todos" ? "" : nomeMes(mesAtivo).split(" de ")[0].toLowerCase()
+  const lancamentosDoMes = transacoesDoMes.filter((t) => t.tipo === "saida" && t.categoria !== "caixinha").length
+
+  const tituloTela = aba === "inicio"
+    ? saudacao(usuario?.displayName)
+    : aba === "graficos"
+      ? "Para onde foi o dinheiro"
+      : ABAS.find((a) => a.id === aba)?.nome ?? ""
+
+  const subtituloTela = aba === "graficos" && totalGastos > 0
+    ? `${brl(totalGastos)} em ${contar(lancamentosDoMes, "lançamento", "lançamentos")} ${nomeMesAtivo ? `de ${nomeMesAtivo}` : "no total"}`
+    : ""
+
   // O que aparece na tela
 
   const classesApp = ["app", perfil === "negocio" && "perfil-negocio", modoEscuro && "modo-escuro", privado && "privado", modoLeve && "modo-leve", entrando && "app-entrada"]
@@ -1846,28 +1862,11 @@ function AppPrincipal() {
 
       <main className="conteudo" id="conteudo" tabIndex={-1}>
 
-        <Header>
-          <div className="header-acoes">
-            <div className="seletor-perfil" role="group" aria-label="Perfil">
-              <button
-                type="button"
-                className={perfil === "pessoal" ? "ativo" : ""}
-                aria-pressed={perfil === "pessoal"}
-                onClick={() => trocarPerfil("pessoal")}
-              >
-                Pessoal
-              </button>
-
-              <button
-                type="button"
-                className={perfil === "negocio" ? "ativo" : ""}
-                aria-pressed={perfil === "negocio"}
-                onClick={() => trocarPerfil("negocio")}
-              >
-                Meu negócio
-              </button>
-            </div>
-
+        <Header
+          titulo={tituloTela}
+          subtitulo={subtituloTela}
+          utilidades={
+            <>
             {!convidado && (
               <StatusNuvem
                 {...estadoNuvem({ online, enviando, erroEnvio, erroEscuta })}
@@ -1932,8 +1931,46 @@ function AppPrincipal() {
                 Sair
               </button>
             )}
-          </div>
-        </Header>
+            </>
+          }
+          direita={
+            <>
+            <div className="seletor-perfil" role="group" aria-label="Perfil">
+              <button
+                type="button"
+                className={perfil === "pessoal" ? "ativo" : ""}
+                aria-pressed={perfil === "pessoal"}
+                onClick={() => trocarPerfil("pessoal")}
+              >
+                Pessoal
+              </button>
+
+              <button
+                type="button"
+                className={perfil === "negocio" ? "ativo" : ""}
+                aria-pressed={perfil === "negocio"}
+                onClick={() => trocarPerfil("negocio")}
+              >
+                Meu negócio
+              </button>
+            </div>
+
+            {mostrarMes && (
+              <select
+                className="seletor-mes"
+                value={mesAtivo}
+                onChange={(e) => setMes(e.target.value)}
+                aria-label="Filtrar por mês"
+              >
+                <option value="todos">Todos os meses</option>
+                {mesesDisponiveis.map((m) => (
+                  <option key={m} value={m}>{nomeMes(m)}</option>
+                ))}
+              </select>
+            )}
+            </>
+          }
+        />
 
         {convidado && (
           <div className="banner-convidado" role="status">
@@ -1946,21 +1983,6 @@ function AppPrincipal() {
           <div className="banner-atualizacao" role="status">
             <span>Nova versão do app disponível.</span>
             <button type="button" onClick={atualizar}>Atualizar</button>
-          </div>
-        )}
-
-        {!["nova", "negocio", "grupos", "desejos", "caixinhas", "contas", "planejar", "relatorios", "futuro", "avisos", "perfil"].includes(aba) && mesesDisponiveis.length > 0 && (
-          <div className="barra-mes">
-            <select
-              value={mesAtivo}
-              onChange={(e) => setMes(e.target.value)}
-              aria-label="Filtrar por mês"
-            >
-              <option value="todos">Todos os meses</option>
-              {mesesDisponiveis.map((m) => (
-                <option key={m} value={m}>{nomeMes(m)}</option>
-              ))}
-            </select>
           </div>
         )}
 
@@ -1979,46 +2001,56 @@ function AppPrincipal() {
 
               <LancamentoRapido transacoes={visiveis} onLancar={lancarRapido} />
 
-              <Resumo
-                saldo={saldo}
-                entradas={entradas}
-                saidas={saidas}
-                animar={!modoLeve}
-              />
+              <div className="ini-grade">
+                <Resumo
+                  saldo={saldo}
+                  entradas={entradas}
+                  saidas={saidas}
+                  animar={!modoLeve}
+                  rotulo={nomeMesAtivo ? `Saldo de ${nomeMesAtivo}` : "Saldo"}
+                  mes={String(mesAtivo === "todos" ? new Date().getMonth() + 1 : Number(mesAtivo.split("-")[1]))}
+                  micro={`CONTROLE FINANCEIRO  ${String(usuario?.displayName ?? "").toUpperCase()}  ${(mesAtivo === "todos" ? "TODOS OS MESES" : nomeMes(mesAtivo)).toUpperCase()}`}
+                />
 
-              <MetaCartao
-                gasto={gastoDoMes(visiveis, mesOrcamento)}
-                meta={metaGasto}
-                onAjustar={() => mudarAba("graficos")}
-              />
-
-              {visiveis.length > 0 && <Previsao previsao={previsao} />}
-
-              <div className="secao-topo">
-                <h2 className="titulo-secao">Últimas transações</h2>
-                <button
-                  className="link-ver-todas"
-                  onClick={() => mudarAba("transacoes")}
-                >
-                  Ver todas
-                  <Icone nome="chevronDireita" tamanho={16} />
-                </button>
+                {visiveis.length > 0 && <Previsao previsao={previsao} />}
               </div>
 
-              <div className="transacoes">
-                {ultimasTransacoes.length === 0 && (
-                  <Vazio
-                    icone="transacoes"
-                    titulo="Nada por aqui ainda"
-                    acao={{ texto: "Adicionar transação", icone: "adicionar", onClick: () => mudarAba("nova") }}
-                  >
-                    Lance sua primeira entrada ou saída e ela aparece aqui.
-                  </Vazio>
-                )}
+              <div className="ini-grade ini-baixo">
 
-                {ultimasTransacoes.map((transacao) => (
-                  <Transacao key={transacao.id} transacao={transacao} />
-                ))}
+                <section className="ini-lista">
+                  <div className="secao-topo">
+                    <h2>Últimas transações</h2>
+                    <button
+                      className="link-ver-todas"
+                      onClick={() => mudarAba("transacoes")}
+                    >
+                      Ver todas
+                    </button>
+                  </div>
+
+                  {ultimasTransacoes.length === 0 && (
+                    <Vazio
+                      icone="transacoes"
+                      titulo="Nada por aqui ainda"
+                      acao={{ texto: "Adicionar transação", icone: "adicionar", onClick: () => mudarAba("nova") }}
+                    >
+                      Lance sua primeira entrada ou saída e ela aparece aqui.
+                    </Vazio>
+                  )}
+
+                  <Recibo grupos={agruparPorData(ultimasTransacoes)} />
+                </section>
+
+                <div className="ini-lado">
+                  <MetaCartao
+                    gasto={gastoDoMes(visiveis, mesOrcamento)}
+                    meta={metaGasto}
+                    onAjustar={() => mudarAba("graficos")}
+                  />
+
+                  <CaixinhasResumo caixinhas={caixinhas} onAbrir={() => mudarAba("caixinhas")} />
+                </div>
+
               </div>
 
             </>
@@ -2152,20 +2184,11 @@ function AppPrincipal() {
 
           {aba === "graficos" && (
             <>
-              <h2 className="titulo-secao">Comparação entre meses</h2>
-
-              <ComparacaoMeses transacoes={visiveis} />
+              <ParaOndeFoi transacoes={visiveis} transacoesDoMes={transacoesDoMes} mes={mesAtivo} />
 
               <h2 className="titulo-secao titulo-espaco">Resumo do ano</h2>
 
               <ResumoAnual transacoes={visiveis} />
-
-              <h2 className="titulo-secao titulo-espaco">Gastos por categoria</h2>
-
-              <Categorias
-                gastosPorCategoria={gastos}
-                totalGastos={totalGastos}
-              />
 
               <h2 className="titulo-secao titulo-espaco">Orçamento</h2>
 
