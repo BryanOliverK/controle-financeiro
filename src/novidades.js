@@ -4,6 +4,16 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.33.0",
+    titulo: "Visual novo: Cédula",
+    itens: [
+      "Nova identidade: azul-marinho de nota, números em fonte condensada e verde e vermelho só para entrada e saída",
+      "O saldo do mês agora é uma cédula, com textura de segurança e Entrou e Saiu dentro dela",
+      "Lançamentos em formato de recibo, com linha pontilhada, e menu lateral azul-marinho no computador",
+      "Vale para o tema claro e para o escuro"
+    ]
+  },
+  {
     versao: "1.32.0",
     titulo: "Desejos: o seu carrinho",
     itens: [

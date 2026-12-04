@@ -1,0 +1,254 @@
+/* ===================================================== */
+/* IDENTIDADE "CÉDULA"                                   */
+/* Importar por ÚLTIMO (depois do fx2.css).              */
+/* Azul-marinho de nota, tinta verde e vermelha só para  */
+/* entrada e saída, números em fonte condensada.         */
+/* ===================================================== */
+
+:root {
+  --bg: #e6ecef;
+  --surface: #f4f7f8;
+  --surface-2: #eaf0f2;
+  --border: #c6cfd8;
+  --text: #121733;
+  --text-muted: #596180;
+
+  --brand: #141c57;
+  --brand-hover: #2a3fa8;
+  --brand-soft: rgba(20, 28, 87, 0.1);
+  --on-brand: #ffffff;
+
+  --entrada: #0b8f6c;
+  --saida: #c5362e;
+  --alerta: #eba21a;
+
+  --hero-bg: #141c57;
+  --hero-bg-2: #2a3fa8;
+  --hero-text: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.72);
+  --trilho: #d5dce3;
+
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 1px 2px rgba(18, 23, 51, 0.06);
+
+  --radius-lg: 12px;
+  --radius-md: 9px;
+  --radius-sm: 6px;
+
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-num: "Big Shoulders Display", "Instrument Sans", Impact, sans-serif;
+  --rail: #141c57;
+}
+
+.modo-escuro {
+  --bg: #0c1130;
+  --surface: #141a44;
+  --surface-2: #1b2255;
+  --border: #283063;
+  --text: #e9ecf8;
+  --text-muted: #8e97c0;
+
+  --brand: #7c8cf2;
+  --brand-hover: #9aa7f7;
+  --brand-soft: rgba(124, 140, 242, 0.2);
+  --on-brand: #0c1130;
+
+  --entrada: #3dd6a6;
+  --saida: #ff7a6f;
+  --alerta: #f5b53a;
+
+  --hero-bg: #18218a;
+  --hero-bg-2: #3550d6;
+  --trilho: #222a5a;
+
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --rail: #090d26;
+}
+
+html, body { background-color: var(--bg); }
+.app { background-image: none; }
+body { font-family: var(--font); letter-spacing: 0; }
+
+/* ----- Números e títulos em fonte condensada ----- */
+
+.valor-transacao, .cx-saldo, .cx-valor, .dsj-preco, .dsj-total strong, .conta-saldo, .conta-total,
+.rel-total, .titulo-data-total, .previsao-valor, .grp-saldo, .fatura-total, .neg-total,
+.ano-cat-valor, .comp-valor, .orc-valores strong, .meta-valores strong, .legenda-valores strong,
+.divida-valores strong, .lh-valor, .imp-valor, .card p, .dsj-totais strong, .grafico-centro strong {
+  font-family: var(--font-num);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.valor-transacao { font-size: 21px; }
+
+.header h1, .titulo-secao, .vazio-titulo, .perfil-bloco > h2, .rel-bloco > h2 {
+  font-family: var(--font-num);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+
+.header h1 { font-size: 40px; }
+.titulo-secao { font-size: 28px; }
+
+/* ----- Cartões: planos, bordas finas, cantos discretos ----- */
+
+.card, .transacao, .rel-bloco, .perfil-bloco, .categorias-grafico-card {
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+
+.btn-salvar, .neg-salvar {
+  background: var(--brand);
+  color: var(--on-brand);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+
+.btn-salvar:hover, .neg-salvar:hover { background: var(--brand-hover); }
+
+.header-icone {
+  background: var(--hero-bg);
+  border-radius: 10px;
+  box-shadow: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  outline: 3px solid var(--hero-bg);
+  outline-offset: -1px;
+}
+
+/* ----- Cédula: o saldo do mês ----- */
+
+.resumo { display: block; perspective: none; margin-bottom: 28px; }
+
+.card.nota {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 40px 36px;
+  border: 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 85% 50%, rgba(255, 255, 255, 0.12), transparent 55%),
+    linear-gradient(115deg, var(--hero-bg) 0%, #20318f 55%, var(--hero-bg-2) 100%);
+  color: var(--hero-text);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28), 0 16px 34px -18px rgba(20, 28, 87, 0.6);
+  animation: none;
+  transform: none;
+}
+
+.card.nota:hover { transform: none; }
+.card.nota::before, .card.nota::after { display: none; }
+
+.card.nota .guilhoche {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #9fb3ff;
+  pointer-events: none;
+}
+
+.nota-micro {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+  text-transform: none;
+}
+
+.nota-micro-topo { top: 10px; }
+.nota-micro-base { bottom: 10px; }
+
+.card.nota h3, .card.nota .nota-valor, .card.nota .nota-fluxo { position: relative; }
+
+.card.nota h3 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--hero-muted);
+}
+
+.card.nota .nota-valor {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 6px 0 22px;
+  color: #fff;
+  font-size: 40px;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(8, 12, 56, 0.35);
+}
+
+.nota-inteiro { font-size: clamp(64px, 11vw, 124px); font-weight: 800; letter-spacing: 0.01em; }
+.nota-centavos { font-size: clamp(26px, 4vw, 44px); font-weight: 700; opacity: 0.85; }
+
+.nota-fluxo { display: flex; flex-wrap: wrap; gap: 14px 44px; }
+.nota-fluxo small { display: block; font-size: 14px; color: var(--hero-muted); }
+.nota-fluxo strong { font-family: var(--font-num); font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: 0.01em; }
+.nota-fluxo .entrada strong { color: #7ff0c8; }
+.nota-fluxo .saida strong { color: #ffb0a6; }
+
+.privado .nota-fluxo strong, .privado .nota-valor { filter: blur(9px); }
+
+/* ----- Lista de lançamentos: recibo, com pontilhado ----- */
+
+.transacao {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dotted var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 14px 4px;
+}
+
+.transacao:hover { border-color: var(--brand); background: var(--brand-soft); }
+
+.transacao-icone, .legenda-icone { border-radius: 8px; }
+.valor-transacao.entrada-texto { color: var(--entrada); }
+.valor-transacao.saida-texto { color: var(--saida); }
+
+.transacoes { gap: 0; }
+
+/* ----- Menu lateral (computador): trilho azul-marinho ----- */
+
+@media (min-width: 701px) {
+  .sidebar { background: var(--rail); border-right: 0; }
+  .sidebar .sidebar-item { color: rgba(255, 255, 255, 0.72); border-radius: 12px; position: relative; }
+  .sidebar .sidebar-item:hover { background: rgba(255, 255, 255, 0.08); }
+  .sidebar .sidebar-icone { background: transparent; border-color: transparent; color: inherit; }
+  .sidebar .sidebar-item.ativo { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .sidebar .sidebar-item.ativo .sidebar-icone { background: transparent; border-color: transparent; color: #fff; }
+  .sidebar .sidebar-item.rodape { background: var(--rail); box-shadow: 0 -10px 12px -6px var(--rail); }
+  .sidebar .sidebar-item.rodape.ativo, .sidebar .sidebar-item.rodape.ativo:hover { background-image: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)); }
+  .sidebar .sidebar-item.rodape .sidebar-avatar { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
+  .sidebar .sidebar-item.destaque, .sidebar .sidebar-item.destaque:hover { background: #fff; color: #141c57; }
+  .sidebar .sidebar-item.destaque.ativo, .sidebar .sidebar-item.destaque.ativo:hover { background: #fff; color: #141c57; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+  .sidebar .sidebar-item:focus-visible { outline-color: #fff; }
+  .sidebar .sidebar-item.inicio-grupo::after { background-color: rgba(255,255,255,.18); }
+  .sidebar .sidebar-item.ativo::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 14px;
+    bottom: 14px;
+    width: 4px;
+    border-radius: 0 3px 3px 0;
+    background: var(--alerta);
+  }
+}
+
+/* ----- Abas e seletores ----- */
+
+.seg { background: var(--trilho); border-radius: 10px; }
+.seg-op.ativo, .seg .ativo { background: var(--surface); color: var(--brand); }
+
+/* ----- Celular ----- */
+
+@media (max-width: 700px) {
+  .card.nota { padding: 28px 22px 30px; }
+  .header h1 { font-size: 32px; }
+}
