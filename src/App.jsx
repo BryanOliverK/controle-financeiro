@@ -121,6 +121,7 @@ import './desejos.css'
 import './fx2.css'
 import './cedula.css'
 import './cedula2.css'
+import './entrada.css'
 
 // data vazia = hoje (o formulário mostra a data de hoje e resolve ao salvar)
 

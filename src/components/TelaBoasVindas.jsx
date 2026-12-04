@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
-import Icone from "./Icone"
-import fundo from "../assets/login-fundo.svg"
+import FundoEntrada from "./FundoEntrada"
+import MarcaCedula from "./MarcaCedula"
+import Letras from "./Letras"
 import { saudacao } from "../utils/intro"
 
 // Tela de "bem-vindo de volta": aparece quando o app abre com a pessoa já conectada,
@@ -17,23 +18,19 @@ function TelaBoasVindas({ nome = "", convidado = false, onEntrar, onSair, onCria
 
   return (
     <div
-      className="tela-intro tela-boas-vindas"
-      style={{ backgroundImage: `url("${fundo}")` }}
+      className="tela-intro entrada tela-boas-vindas"
       role="main"
       aria-labelledby="boas-titulo"
     >
-      <span className="intro-brilho intro-brilho-1" aria-hidden="true" />
-      <span className="intro-brilho intro-brilho-2" aria-hidden="true" />
+      <FundoEntrada />
 
       <div className="intro-centro">
 
-        <span className="intro-logo" aria-hidden="true">
-          <Icone nome="carteira" tamanho={34} />
-        </span>
+        <MarcaCedula />
 
         <h1 id="boas-titulo" className="boas-titulo">
           <span className="intro-saudacao">{nome ? `${frase}, ${nome}.` : `${frase}.`}</span>
-          <span className="intro-nome">{convidado ? "Você está no modo convidado" : "Bem-vindo de volta!"}</span>
+          <span className="intro-nome"><Letras texto={convidado ? "Modo convidado" : "Bem-vindo de volta!"} atraso={0.9} passo={0.035} /></span>
         </h1>
 
         <p className="intro-frase">

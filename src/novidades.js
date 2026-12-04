@@ -4,6 +4,15 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.35.0",
+    titulo: "Entrada nova e modo escuro azul-noite",
+    itens: [
+      "Intro refeita: a cédula se desenha, a saudação sobe letra por letra e uma barra de tiras mostra o preparo do painel",
+      "Tela de carregamento e boas-vindas no mesmo estilo, com fundo de textura animada",
+      "Modo escuro agora é azul-noite com brilhos suaves, em vez do cinza"
+    ]
+  },
+  {
     versao: "1.34.0",
     titulo: "Cédula nas telas",
     itens: [

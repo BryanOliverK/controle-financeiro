@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 import Icone from "./Icone"
+import FundoEntrada from "./FundoEntrada"
+import MarcaCedula from "./MarcaCedula"
 
 const ETAPAS = ["Verificando seu login", "Sincronizando seus dados"]
 
@@ -35,6 +37,8 @@ function TelaCarregando({ etapa = 0, modoEscuro, erro = "", nome = "" }) {
       role="status"
       aria-live="polite"
     >
+      <FundoEntrada />
+
       {/* Silhueta do app enquanto os dados chegam (só aparece na sincronização) */}
       {etapa === 1 && !erro && (
         <div className="esqueleto" aria-hidden="true">
@@ -56,7 +60,7 @@ function TelaCarregando({ etapa = 0, modoEscuro, erro = "", nome = "" }) {
 
       <div className="carregando-card">
 
-        <span className="carregando-icone"><Icone nome="carteira" tamanho={32} /></span>
+        <MarcaCedula tamanho={72} />
 
         <h1>Controle Financeiro</h1>
 

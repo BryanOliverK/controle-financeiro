@@ -1,0 +1,237 @@
+/* ===================================================== */
+/* ENTRADA DO APP: carregando, intro e boas-vindas       */
+/* Identidade Cédula. Importar por ÚLTIMO.               */
+/* Sequência: fundo → marca desenhada → saudação letra   */
+/* por letra → barra de tiras → cortina que revela o app */
+/* ===================================================== */
+
+/* ----- Fundo compartilhado ----- */
+
+.fundo-entrada {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 50% 38%, #26379f 0%, rgba(38, 55, 159, 0) 62%),
+    linear-gradient(160deg, #0d1450 0%, #141c57 45%, #080c2e 100%);
+  pointer-events: none;
+}
+
+.fe-luz { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(50px); }
+.fe-luz-1 { top: -26vmax; left: -18vmax; background: radial-gradient(circle, rgba(80, 110, 255, 0.4), transparent 65%); animation: ent-flutua-1 10s ease-in-out infinite alternate; }
+.fe-luz-2 { right: -24vmax; bottom: -28vmax; background: radial-gradient(circle, rgba(61, 214, 166, 0.22), transparent 65%); animation: ent-flutua-2 12s ease-in-out infinite alternate; }
+
+.fe-roseta, .fe-ondas { position: absolute; color: #9fb3ff; }
+.fe-roseta { left: 50%; top: 50%; width: max(120vmin, 700px); height: max(120vmin, 700px); margin: calc(max(120vmin, 700px) / -2) 0 0 calc(max(120vmin, 700px) / -2); opacity: 0; animation: ent-aparece 1.6s ease 0.1s forwards, ent-gira 90s linear infinite; }
+.fe-roseta .guilhoche { width: 100%; height: 100%; }
+.fe-ondas { inset: 0; opacity: 0; animation: ent-aparece 1.6s ease forwards; }
+.fe-ondas .guilhoche { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.5; }
+.fe-vinheta { position: absolute; inset: 0; background: radial-gradient(120% 100% at 50% 50%, transparent 40%, rgba(4, 6, 28, 0.7) 100%); }
+
+/* ----- Telas ----- */
+
+.tela-intro.entrada { background: #0d1450; }
+.tela-intro.entrada .intro-centro { z-index: 1; max-width: 520px; }
+
+/* ----- Marca: a cédula pequena que se desenha ----- */
+
+.marca-cedula {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--t, 84px);
+  height: calc(var(--t, 84px) * 0.64);
+  margin-bottom: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1a2488, #2a3fa8);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.7), 0 0 0 0 rgba(120, 140, 255, 0.5);
+  overflow: hidden;
+  opacity: 0;
+  animation: ent-marca 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards, ent-pulso 2.6s ease-in-out 1.6s infinite;
+}
+
+.marca-moldura { position: absolute; inset: 0; border: 1.6px solid #fff; border-radius: 8px; animation: ent-moldura 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+.marca-moldura::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 5px; }
+.marca-rs { position: relative; font: 700 calc(var(--t, 84px) * 0.3) var(--font-num); color: #fff; letter-spacing: 0.03em; opacity: 0; animation: ent-aparece 0.5s ease 0.8s forwards; }
+.marca-brilho { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: translateX(-140%) skewX(-18deg); animation: ent-brilho 1.1s ease 1.1s forwards; }
+
+/* ----- Texto ----- */
+
+.tela-intro.entrada .intro-saudacao {
+  margin: 0;
+  font: 500 20px var(--font);
+  letter-spacing: 0.01em;
+  color: rgba(233, 236, 248, 0.8);
+  opacity: 0;
+  animation: ent-sobe 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+}
+
+.tela-intro.entrada .intro-nome {
+  margin: 4px 0 0;
+  font: 700 clamp(64px, 14vw, 120px)/0.95 var(--font-num);
+  letter-spacing: 0.005em;
+  color: #fff;
+  text-shadow: 0 6px 30px rgba(8, 12, 56, 0.6);
+  animation: none;
+  opacity: 1;
+}
+
+.boas-titulo { display: flex; flex-direction: column; align-items: center; margin: 0; }
+.tela-boas-vindas .intro-nome { font-size: clamp(54px, 11vw, 96px); }
+.tela-boas-vindas .intro-saudacao { animation-delay: 0.7s; }
+
+.letras { display: inline-flex; flex-wrap: wrap; justify-content: center; }
+.letra-caixa { display: inline-block; overflow: hidden; padding: 0.04em 0 0.1em; }
+.letra { display: inline-block; transform: translateY(110%); animation: ent-letra 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+.tela-intro.entrada .intro-frase {
+  margin: 16px 0 0;
+  font: 400 17px var(--font);
+  color: rgba(233, 236, 248, 0.75);
+  opacity: 0;
+  animation: ent-sobe 0.7s ease 1.7s forwards;
+}
+
+/* ----- Barra de tiras ----- */
+
+.tela-intro.entrada .intro-barra {
+  width: 240px;
+  height: 14px;
+  margin-top: 34px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 3px, transparent 3px 8px);
+  overflow: hidden;
+  opacity: 0;
+  animation: ent-sobe 0.6s ease 2s forwards;
+}
+
+.tela-intro.entrada .intro-barra-cheia {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, #7df0c6 0 3px, transparent 3px 8px);
+  animation: ent-enche 2.8s cubic-bezier(0.3, 0.6, 0.2, 1) 2s forwards;
+}
+
+.tela-intro.entrada .intro-barra-cheia.completa { animation: ent-completa 0.5s ease forwards; }
+
+.tela-intro.entrada .intro-estado { margin: 12px 0 0; font: 500 13px var(--font); color: rgba(233, 236, 248, 0.6); opacity: 0; animation: ent-sobe 0.6s ease 2.1s forwards; }
+
+/* ----- Saída: cortina sobe e mostra o app ----- */
+
+.tela-intro.entrada.saindo { animation: ent-cortina 0.85s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+.tela-intro.entrada.saindo .intro-centro { animation: ent-centro-sai 0.55s ease forwards; }
+
+/* ----- Boas-vindas: botões ----- */
+
+.tela-boas-vindas .intro-frase { animation-delay: 1.5s; }
+.tela-boas-vindas .boas-botoes { opacity: 0; animation: ent-sobe 0.7s ease 1.8s forwards; }
+
+.tela-boas-vindas .boas-entrar {
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #141c57;
+  font: 700 16px var(--font);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+}
+
+.tela-boas-vindas .boas-entrar:hover { background: #eef1ff; transform: translateY(-1px); }
+
+.tela-boas-vindas .boas-sair {
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: 700 15px var(--font);
+}
+
+.tela-boas-vindas .boas-sair:hover { background: rgba(255, 255, 255, 0.1); }
+.tela-boas-vindas button:focus-visible { outline: 2px solid #7df0c6; outline-offset: 3px; }
+
+/* ----- Carregando (antes da intro) ----- */
+
+.tela-carregando { position: fixed; inset: 0; z-index: 150; background: #0d1450; color: #fff; overflow: hidden; }
+.tela-carregando .esqueleto { opacity: 0.12; }
+.tela-carregando .carregando-card { position: relative; z-index: 1; max-width: 340px; padding: 0; background: none; border: 0; box-shadow: none; color: #fff; animation: none; }
+.tela-carregando .marca-cedula { margin-bottom: 18px; animation: ent-marca 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards, ent-pulso 2.2s ease-in-out 0.9s infinite; }
+.tela-carregando h1 { font: 700 40px var(--font-num); letter-spacing: 0.02em; }
+.tela-carregando .carregando-ola { color: rgba(233, 236, 248, 0.8); }
+.tela-carregando .carregando-barra { height: 12px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 3px, transparent 3px 8px); overflow: hidden; }
+.tela-carregando .carregando-progresso { border-radius: 0; background: repeating-linear-gradient(90deg, #7df0c6 0 3px, transparent 3px 8px); }
+.tela-carregando .carregando-etapas li, .tela-carregando .carregando-dica { color: rgba(233, 236, 248, 0.7); }
+.tela-carregando .carregando-etapas li.atual { color: #fff; }
+
+/* ----- Quadros ----- */
+
+@keyframes ent-aparece { to { opacity: 1; } }
+@keyframes ent-gira { to { transform: rotate(360deg); } }
+@keyframes ent-sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ent-letra { to { transform: none; } }
+@keyframes ent-marca { from { opacity: 0; transform: translateY(18px) scale(0.7) rotate(-6deg); } to { opacity: 1; transform: none; } }
+@keyframes ent-moldura { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ent-brilho { to { transform: translateX(380%) skewX(-18deg); } }
+@keyframes ent-pulso { 0%, 100% { box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.7), 0 0 0 0 rgba(120, 140, 255, 0.45); } 50% { box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.7), 0 0 0 14px rgba(120, 140, 255, 0); } }
+@keyframes ent-enche { 0% { width: 0; } 70% { width: 82%; } 100% { width: 90%; } }
+@keyframes ent-completa { to { width: 100%; } }
+@keyframes ent-cortina { to { clip-path: inset(0 0 100% 0); } }
+@keyframes ent-centro-sai { to { opacity: 0; transform: translateY(-24px) scale(0.96); } }
+@keyframes ent-flutua-1 { to { transform: translate(8vmax, 6vmax); } }
+@keyframes ent-flutua-2 { to { transform: translate(-8vmax, -5vmax); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fe-roseta, .fe-luz, .marca-cedula, .marca-brilho { animation: none !important; }
+  .fe-roseta, .fe-ondas, .marca-cedula, .marca-rs, .intro-saudacao, .intro-frase, .intro-barra, .intro-estado, .boas-botoes { opacity: 1 !important; animation: none !important; transform: none; }
+  .letra { transform: none; animation: none; }
+  .tela-intro.entrada.saindo { animation: ent-fade 0.3s forwards; clip-path: none; }
+}
+
+@keyframes ent-fade { to { opacity: 0; } }
+
+.modo-leve .fe-luz, .modo-leve .fe-roseta { animation: none; }
+
+/* ===== Modo escuro com mais cor: azul-noite com brilho ===== */
+
+body::before { background: #090d2b; }
+
+.modo-escuro.app, .app.modo-escuro {
+  background-image:
+    radial-gradient(900px 520px at 12% -6%, rgba(80, 100, 255, 0.22), transparent 70%),
+    radial-gradient(800px 480px at 100% 8%, rgba(61, 214, 166, 0.1), transparent 70%),
+    radial-gradient(900px 600px at 70% 110%, rgba(53, 80, 214, 0.2), transparent 70%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.modo-escuro .card, .modo-escuro .rel-bloco, .modo-escuro .perfil-bloco {
+  background-image: linear-gradient(180deg, rgba(124, 140, 242, 0.06), transparent 60%);
+}
+
+.modo-escuro { --bg: #0a0f2e; --surface: #131a48; --surface-2: #1b2358; --border: #2a3470; }
+
+/* ===== Correções: texto do nome visível, carregando limpo ===== */
+
+.tela-intro.entrada .intro-nome,
+.tela-boas-vindas .intro-nome {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #fff;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  max-width: 100%;
+  text-align: center;
+  animation: none;
+}
+
+.tela-boas-vindas .intro-nome { font-size: clamp(44px, 12vw, 84px); line-height: 1; }
+.tela-boas-vindas .intro-nome .letras { max-width: 100%; }
+
+.tela-carregando .esqueleto { display: none; }
+.tela-carregando .carregando-card { text-align: center; align-items: center; }
+.tela-carregando .carregando-etapas { display: inline-block; text-align: left; }
+
+.letras { gap: 0 0.28em; }
+.letras-palavra { display: inline-flex; white-space: nowrap; }
+.tela-boas-vindas .intro-nome { font-size: clamp(40px, 11vw, 68px); }

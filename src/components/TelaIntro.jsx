@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import Icone from "./Icone"
-import fundo from "../assets/login-fundo.svg"
+import FundoEntrada from "./FundoEntrada"
+import MarcaCedula from "./MarcaCedula"
+import Letras from "./Letras"
 import { INTRO_MINIMA_MS, saudacao } from "../utils/intro"
 
 const SAIDA_MS = 800
@@ -49,27 +50,23 @@ function TelaIntro({ nome = "", pronto, onLiberar, onSaiu }) {
 
   return (
     <div
-      className={saindo ? "tela-intro saindo" : "tela-intro"}
-      style={{ backgroundImage: `url("${fundo}")` }}
+      className={saindo ? "tela-intro entrada saindo" : "tela-intro entrada"}
       role="status"
       aria-live="polite"
     >
-      <span className="intro-brilho intro-brilho-1" aria-hidden="true" />
-      <span className="intro-brilho intro-brilho-2" aria-hidden="true" />
+      <FundoEntrada />
 
       <div className="intro-centro">
 
-        <span className="intro-logo" aria-hidden="true">
-          <Icone nome="carteira" tamanho={34} />
-        </span>
+        <MarcaCedula />
 
         {nome ? (
           <>
             <p className="intro-saudacao">{frase},</p>
-            <h1 className="intro-nome">{nome}</h1>
+            <h1 className="intro-nome"><Letras texto={nome} atraso={0.95} /></h1>
           </>
         ) : (
-          <h1 className="intro-nome">Bem-vindo!</h1>
+          <h1 className="intro-nome"><Letras texto="Bem-vindo!" atraso={0.95} /></h1>
         )}
 
         <p className="intro-frase">Suas finanças, em ordem.</p>

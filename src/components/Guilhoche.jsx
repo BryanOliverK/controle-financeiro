@@ -29,10 +29,10 @@ function caminhos(w, h, cx, cy, raio) {
     return { ondas, rosetas }
 }
 
-function Guilhoche({ w = 900, h = 260 }) {
-    const { ondas, rosetas } = useMemo(() => caminhos(w, h, w * 0.84, h * 0.5, h * 0.62), [w, h])
+function Guilhoche({ w = 900, h = 260, cx = 0.84, cy = 0.5, raio = 0.62, meet = false }) {
+    const { ondas, rosetas } = useMemo(() => caminhos(w, h, w * cx, h * cy, h * raio), [w, h, cx, cy, raio])
     return (
-        <svg className="guilhoche" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+        <svg className="guilhoche" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={meet ? "xMidYMid slice" : "none"} aria-hidden="true">
             {ondas.map((d, i) => <path key={"o" + i} d={d} fill="none" stroke="currentColor" strokeWidth=".7" opacity=".22" />)}
             {rosetas.map((d, i) => <path key={"r" + i} d={d} fill="none" stroke="currentColor" strokeWidth=".6" opacity={0.42 - i * 0.07} />)}
         </svg>
