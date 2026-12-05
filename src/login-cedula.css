@@ -1,0 +1,207 @@
+/* ===================================================== */
+/* LOGIN E CRIAR CONTA no visual Cédula                  */
+/* Azul-marinho de nota, vidro fosco, números condensados */
+/* Importar DEPOIS de login.css e entrada.css            */
+/* ===================================================== */
+
+.tela-login {
+  --lg-texto: #f1f3ff;
+  --lg-suave: rgba(226, 231, 252, 0.74);
+  --lg-linha: rgba(190, 202, 255, 0.34);
+  --lg-acento: #8fa0ff;
+  --lg-sobre-acento: #0d1450;
+  --lg-erro: #ff9a8f;
+
+  position: relative;
+  overflow: hidden;
+  background: #0d1450;
+}
+
+.tela-login > .fundo-entrada { z-index: 0; }
+.tela-login > .lg-vidro, .tela-login > .lg-entrando { z-index: 1; }
+
+/* ----- Cartão de vidro ----- */
+
+.tela-login .lg-vidro {
+  border: 1px solid rgba(190, 202, 255, 0.2);
+  border-radius: 22px;
+  background: rgba(10, 16, 64, 0.58);
+  box-shadow: 0 40px 90px -20px rgba(2, 4, 28, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: lgc-entra 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tela-login.modo-leve .lg-vidro { background: rgba(10, 16, 64, 0.94); }
+
+/* Filete de luz que passa pela borda do cartão uma vez */
+.tela-login .lg-vidro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.14) 50%, transparent 62%);
+  transform: translateX(-120%);
+  animation: lgc-brilho 1.4s ease 0.6s forwards;
+  pointer-events: none;
+}
+
+/* Conteúdo do formulário entra em sequência (só na abertura da tela) */
+.tela-login .lg-form-painel > * { animation: lgc-sobe 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tela-login .lg-form-painel > :nth-child(1) { animation-delay: 0.25s; }
+.tela-login .lg-form-painel > :nth-child(2) { animation-delay: 0.32s; }
+.tela-login .lg-form-painel > :nth-child(3) { animation-delay: 0.39s; }
+.tela-login .lg-form-painel > :nth-child(4) { animation-delay: 0.46s; }
+.tela-login .lg-form-painel > :nth-child(5) { animation-delay: 0.53s; }
+.tela-login .lg-form-painel > :nth-child(6) { animation-delay: 0.6s; }
+.tela-login .lg-form-painel > :nth-child(n+7) { animation-delay: 0.67s; }
+
+/* ----- Marca e título ----- */
+
+.tela-login .lg-marca { font-size: 12.5px; letter-spacing: 0.06em; }
+
+.tela-login .lg-marca-icone {
+  position: relative;
+  width: 40px;
+  height: 26px;
+  border: 1.5px solid #fff;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #1a2488, #2a3fa8);
+  font: 700 14px var(--font-num);
+  letter-spacing: 0.03em;
+}
+
+.tela-login .lg-marca-icone::before { content: ""; position: absolute; inset: 2.5px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 3px; }
+
+.tela-login .lg-form-painel h1 {
+  margin: 6px 0 0;
+  font: 700 clamp(44px, 6vw, 58px)/0.95 var(--font-num);
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+
+/* ----- Botões ----- */
+
+.tela-login .lg-google {
+  border: 1px solid var(--lg-linha);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-weight: 700;
+}
+
+.tela-login .lg-google:hover { border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+
+.tela-login .login-enviar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  color: #141c57;
+  font-weight: 800;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.tela-login .login-enviar:hover:not(:disabled) { filter: none; background: #eef1ff; transform: translateY(-1px); box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.7); }
+
+/* Brilho que atravessa o botão ao passar o mouse */
+.tela-login .login-enviar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(42, 63, 168, 0.18), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+}
+
+.tela-login .login-enviar:hover:not(:disabled)::after { transform: translateX(380%) skewX(-18deg); transition: transform 0.7s ease; }
+
+/* ----- Campos ----- */
+
+.tela-login .login-form input { font-size: 15.5px; }
+.tela-login .login-form input:focus { border-bottom-color: #fff; box-shadow: 0 1px 0 #fff; }
+.tela-login .lg-campo:focus-within > .icone { color: #fff; }
+
+.tela-login .login-form input:-webkit-autofill,
+.tela-login .login-form input:-webkit-autofill:focus { box-shadow: 0 0 0 100px #141c6b inset; }
+
+.tela-login .login-divisor::before, .tela-login .login-divisor::after { background-color: rgba(190, 202, 255, 0.22); }
+.tela-login .login-form .login-msg { color: #a9ead2; }
+.tela-login .login-form .login-msg.erro { color: var(--lg-erro); }
+.tela-login button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.tela-login .lg-convidado, .tela-login .lg-trocar-mobile { color: var(--lg-texto); }
+.tela-login .lg-legal a { color: #fff; }
+
+/* ----- Painel lateral em rampa: azul de cédula com a textura ----- */
+
+.tela-login .lg-boas-vindas {
+  filter: drop-shadow(-1px 0 0 rgba(190, 202, 255, 0.4)) drop-shadow(-16px 0 24px rgba(2, 4, 28, 0.5));
+}
+
+.tela-login .lg-vidro.criando .lg-boas-vindas {
+  filter: drop-shadow(1px 0 0 rgba(190, 202, 255, 0.4)) drop-shadow(16px 0 24px rgba(2, 4, 28, 0.5));
+}
+
+.tela-login .lg-boas-forma {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(120, 140, 255, 0.32), transparent 62%),
+    linear-gradient(135deg, #2a3fa8, #141c57 78%);
+}
+
+/* Rosetas finas que giram devagar atrás do texto do painel */
+.tela-login .lg-boas-forma::after {
+  content: "";
+  position: absolute;
+  right: -30%;
+  bottom: -40%;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(255, 255, 255, 0.1) 9px 10px),
+    conic-gradient(from 0deg, rgba(255, 255, 255, 0.0), rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.0) 40%, rgba(255, 255, 255, 0.1) 70%, rgba(255, 255, 255, 0.0));
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 72%);
+  mask: radial-gradient(circle, #000 30%, transparent 72%);
+  animation: ent-gira 70s linear infinite;
+  pointer-events: none;
+}
+
+.tela-login .lg-boas-forma h2 {
+  font: 700 clamp(34px, 4.4vw, 48px)/0.98 var(--font-num);
+  letter-spacing: 0.01em;
+}
+
+.tela-login .lg-boas-forma p { color: rgba(236, 240, 255, 0.82); }
+
+.tela-login .lg-trocar {
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+}
+
+.tela-login .lg-trocar:hover { background: #fff; color: #141c57; transform: translateY(-1px); }
+.tela-login .lg-trocar span { display: inline-block; transition: transform 0.2s ease; }
+.tela-login .lg-trocar:hover span { transform: translateX(4px); }
+
+/* ----- Entrando: a cédula aparece e a tela dissolve ----- */
+
+.tela-login .lg-entrando { gap: 0; font: 700 22px var(--font-num); letter-spacing: 0.08em; color: #fff; }
+.tela-login .lg-entrando .marca-cedula { margin-bottom: 22px; }
+.tela-login .lg-entrando-texto { animation: lgc-sobe 0.5s ease 0.5s both; }
+
+/* ----- Quadros ----- */
+
+@keyframes lgc-entra { from { opacity: 0; transform: translateY(26px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes lgc-sobe { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes lgc-brilho { to { transform: translateX(120%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tela-login .lg-vidro, .tela-login .lg-form-painel > * { animation: none; }
+  .tela-login .lg-vidro::after, .tela-login .lg-boas-forma::after { display: none; }
+}
+
+.tela-login.modo-leve .lg-vidro::after, .tela-login.modo-leve .lg-boas-forma::after { display: none; }
+.tela-login.modo-leve .lg-form-painel > * { animation: none; }
+.tela-login .lg-trocar span { margin-left: 6px; }

@@ -4,6 +4,15 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.37.0",
+    titulo: "Login no visual Cédula",
+    itens: [
+      "Entrar e Criar conta saíram do verde: agora são azul-marinho de cédula, com o mesmo fundo animado da abertura do app",
+      "Cartão com entrada suave, brilho passando, campos em sequência e botões com efeito ao passar o mouse",
+      "Ao entrar, a cédula aparece antes da saudação"
+    ]
+  },
+  {
     versao: "1.36.0",
     titulo: "Menu lateral com rodapé fixo",
     itens: [

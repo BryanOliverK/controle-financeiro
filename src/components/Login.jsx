@@ -1,6 +1,7 @@
 import { useState } from "react"
 import Icone from "./Icone"
-import fundo from "../assets/login-fundo.svg"
+import FundoEntrada from "./FundoEntrada"
+import MarcaCedula from "./MarcaCedula"
 
 const SENHA_MINIMA = 6
 
@@ -98,14 +99,15 @@ function Login({
     .join(" ")
 
   return (
-    <div className={classes} style={{ backgroundImage: `url("${fundo}")` }} aria-busy={saindo || undefined}>
+    <div className={classes} aria-busy={saindo || undefined}>
+      <FundoEntrada />
       <div className={criando ? "lg-vidro criando" : "lg-vidro"}>
 
         {/* Painel do formulário: desliza para o outro lado ao trocar de modo */}
         <section className="lg-form-painel" aria-labelledby="lg-titulo">
 
           <div className="lg-marca">
-            <span className="lg-marca-icone"><Icone nome="carteira" tamanho={18} /></span>
+            <span className="lg-marca-icone" aria-hidden="true">R$</span>
             Controle Financeiro
           </div>
 
@@ -249,7 +251,7 @@ function Login({
       {/* Depois de entrar: o cartão some e o ícone do app abre uma onda antes da próxima tela */}
       {saindo && (
         <div className="lg-entrando" role="status">
-          <span className="lg-entrando-icone"><Icone nome="carteira" tamanho={34} /></span>
+          <MarcaCedula tamanho={84} />
           <span className="lg-entrando-texto">Entrando…</span>
         </div>
       )}
