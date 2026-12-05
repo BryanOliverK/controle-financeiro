@@ -15,7 +15,7 @@ export const ATALHOS = [
 ]
 
 // Janela com a lista de atalhos. Esc ou clique fora fecham.
-function AjudaAtalhos({ onFechar }) {
+function AjudaAtalhos({ onFechar, onTour }) {
 
   const botao = useRef(null)
 
@@ -51,6 +51,8 @@ function AjudaAtalhos({ onFechar }) {
             </li>
           ))}
         </ul>
+
+        {onTour && <button className="ajuda-tour" onClick={onTour}>Ver o tutorial do app</button>}
 
         <button ref={botao} className="ajuda-fechar" onClick={onFechar}>
           Fechar

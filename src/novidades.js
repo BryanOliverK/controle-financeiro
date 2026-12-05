@@ -4,6 +4,15 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.40.0",
+    titulo: "Tutorial interativo",
+    itens: [
+      "Novo tour de 9 passos com exemplos para mexer: lançar em uma frase, metas, caixinhas, desejos, grupos e futuro",
+      "Ao abrir o app, um convite pergunta se você quer ver o tour; dá para dispensar e nada começa sozinho",
+      "Rever quando quiser: Perfil > Ver o tutorial do app, ou pela ajuda do teclado (?)"
+    ]
+  },
+  {
     versao: "1.39.0",
     titulo: "Início para quem está começando e link nos Desejos",
     itens: [

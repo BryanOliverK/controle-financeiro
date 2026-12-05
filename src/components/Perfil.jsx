@@ -74,7 +74,7 @@ function Perfil({
   onSalvarNome, onEnviarRedefinicao, onSair, onExcluirConta,
   onExportarBackup, onImportarBackup, copias, aparelhos, instalar,
   convidado = false, onCriarConta, onApagarConvidado,
-  boasVindas = true, onBoasVindas
+  boasVindas = true, onBoasVindas, onVerTutorial
 }) {
 
   const inputFoto = useRef(null)
@@ -263,6 +263,10 @@ function Perfil({
           titulo="Tela de boas-vindas"
           texto="Ao abrir o app já conectado, mostra um Bem-vindo de volta com os botões Entrar e Sair da conta."
         />
+
+        {onVerTutorial && (
+          <button type="button" className="perfil-tour" onClick={onVerTutorial}>Ver o tutorial do app</button>
+        )}
 
         <fieldset className="perfil-estilos">
           <legend>

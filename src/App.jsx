@@ -123,6 +123,9 @@ import './cedula.css'
 import './cedula2.css'
 import './entrada.css'
 import './login-cedula.css'
+import './tutorial.css'
+import ConviteTutorial from './components/ConviteTutorial'
+import { deveConvidar, escolhaValida } from './utils/tutorial'
 
 // data vazia = hoje (o formulário mostra a data de hoje e resolve ao salvar)
 
@@ -140,6 +143,7 @@ const CARREGAR = {
   ImportarExtrato: () => import('./components/ImportarExtrato'),
   Caixinhas: () => import('./components/Caixinhas'),
   AjudaAtalhos: () => import('./components/AjudaAtalhos'),
+  Tutorial: () => import('./components/Tutorial'),
   Orcamentos: () => import('./components/Orcamentos'),
   MetaGeral: () => import('./components/MetaGeral'),
   ResumoAnual: () => import('./components/ResumoAnual'),
@@ -161,6 +165,7 @@ const GerenciarCategorias = lazy(CARREGAR.GerenciarCategorias)
 const ImportarExtrato = lazy(CARREGAR.ImportarExtrato)
 const Caixinhas = lazy(CARREGAR.Caixinhas)
 const AjudaAtalhos = lazy(CARREGAR.AjudaAtalhos)
+const Tutorial = lazy(CARREGAR.Tutorial)
 const Orcamentos = lazy(CARREGAR.Orcamentos)
 const MetaGeral = lazy(CARREGAR.MetaGeral)
 const ResumoAnual = lazy(CARREGAR.ResumoAnual)
@@ -221,6 +226,9 @@ function AppPrincipal() {
   const [limparAberto, setLimparAberto] = useState(false)
   const [importarAberto, setImportarAberto] = useState(false)
   const [ajudaAberta, setAjudaAberta] = useState(false)
+  const [tutorialAberto, setTutorialAberto] = useState(false)
+  const [tutorialEscolha, setTutorialEscolha] = useLocalStorage("tutorialEscolha", "", { texto: true })
+  const [conviteAtrasado, setConviteAtrasado] = useState(false)
 
   // Dados (guardados no aparelho; a sincronização com a nuvem vem mais abaixo)
 
@@ -1646,6 +1654,26 @@ function AppPrincipal() {
   }
   const [introLiberada, setIntroLiberada] = useState(false)
 
+  // Convite do tutorial: só aparece depois de a tela ficar livre por uns segundos
+  const tutorialLivre = deveConvidar({
+    escolha: tutorialEscolha,
+    logado: Boolean(usuario),
+    sincronizado,
+    bloqueado: bloqueio.bloqueado,
+    ocupado: intro || ajudaAberta || tutorialAberto || (querBoasVindas !== false && !boasVindasVista)
+  })
+
+  useEffect(() => {
+    if (!tutorialLivre) { setConviteAtrasado(false); return }
+    const id = setTimeout(() => setConviteAtrasado(true), 2500)
+    return () => clearTimeout(id)
+  }, [tutorialLivre])
+
+  function fecharTutorial(escolha) {
+    setTutorialAberto(false)
+    setTutorialEscolha(escolhaValida(escolha) || "visto")
+  }
+
   useEffect(() => {
     if (!verificandoLogin && !usuario) {
       viuLogin.current = true
@@ -2227,6 +2255,7 @@ function AppPrincipal() {
               onModoLeve={() => setModoLeve(!modoLeve)}
               boasVindas={querBoasVindas !== false}
               onBoasVindas={() => setQuerBoasVindas(querBoasVindas === false)}
+              onVerTutorial={() => setTutorialAberto(true)}
               estiloMenu={estiloMenu}
               onEstiloMenu={setEstiloMenu}
               bloqueio={bloqueio}
@@ -2417,9 +2446,22 @@ function AppPrincipal() {
 
       </main>
 
+      {tutorialAberto && (
+        <Suspense fallback={null}>
+          <Tutorial onFechar={fecharTutorial} onIrPara={mudarAba} movimento={!modoLeve} />
+        </Suspense>
+      )}
+
+      {conviteAtrasado && tutorialLivre && (
+        <ConviteTutorial
+          onFazer={() => setTutorialAberto(true)}
+          onDispensar={() => setTutorialEscolha("adiado")}
+        />
+      )}
+
       {ajudaAberta && (
         <Suspense fallback={null}>
-          <AjudaAtalhos onFechar={() => setAjudaAberta(false)} />
+          <AjudaAtalhos onFechar={() => setAjudaAberta(false)} onTour={() => { setAjudaAberta(false); setTutorialAberto(true) }} />
         </Suspense>
       )}
 
