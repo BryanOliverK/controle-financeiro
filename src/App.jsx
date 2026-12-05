@@ -2014,7 +2014,7 @@ function AppPrincipal() {
                   micro={`CONTROLE FINANCEIRO  ${String(usuario?.displayName ?? "").toUpperCase()}  ${(mesAtivo === "todos" ? "TODOS OS MESES" : nomeMes(mesAtivo)).toUpperCase()}`}
                 />
 
-                {visiveis.length > 0 && <Previsao previsao={previsao} />}
+                <Previsao previsao={previsao} vazia={visiveis.length === 0} onLancar={() => mudarAba("nova")} />
               </div>
 
               <div className="ini-grade ini-baixo">

@@ -1,5 +1,6 @@
 import { brl } from "../utils/formatar"
 import { statusMeta } from "../utils/metaGeral"
+import Convite from "./Convite"
 
 // Resumo da meta geral do mês no Início (só aparece se houver meta).
 function MetaCartao({ gasto, meta, onAjustar }) {
@@ -7,7 +8,15 @@ function MetaCartao({ gasto, meta, onAjustar }) {
   const status = statusMeta(gasto, meta)
 
   if (!status) {
-    return null
+    return (
+      <Convite
+        icone="alvo"
+        titulo="Meta de gastos do mês"
+        texto="Defina quanto quer gastar no mês e acompanhe aqui, com aviso antes de estourar."
+        acao="Definir meta"
+        onAcao={onAjustar}
+      />
+    )
   }
 
   const pct = Math.min(100, status.porcentagem)

@@ -5,10 +5,11 @@ import ConfirmarAcao from "./ConfirmarAcao"
 import { brl, contar, hojeLocal, novoId } from "../utils/formatar"
 import { categoriasPara, infoCategoria } from "../utils/categorias"
 import { fotoDeProduto } from "../utils/fotoProduto"
+import { arquivoDeDataUrl, buscarPreview } from "../utils/previewLink"
 import {
   LIMITE_NOME_DESEJO, LIMITE_NOTA_DESEJO, MAX_DESEJOS,
-  criarDesejo, diasDeEspera, esperaAcabou, esperarMais, lojaDoLink, marcarDesistido,
-  perfilDoDesejo, podeAdicionar, retomar, simularCompra, totaisDesejos, validarDesejo
+  atualizarPreco, criarDesejo, diasDeEspera, esperaAcabou, esperarMais, lojaDoLink, marcarDesistido,
+  limparLink, menorPreco, perfilDoDesejo, podeAdicionar, retomar, simularCompra, totaisDesejos, validarDesejo, variacaoPreco
 } from "../utils/desejos"
 
 const ABAS = [
@@ -42,6 +43,7 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
   const [comprando, setComprando] = useState(null)
   const [apagando, setApagando] = useState(null)
   const [desfazendo, setDesfazendo] = useState(null)
+  const [atualizando, setAtualizando] = useState("")
   const refSimulador = useRef(null)
 
   const doPerfil = useMemo(() => lista.filter((d) => perfilDoDesejo(d) === perfil), [lista, perfil])
@@ -88,6 +90,28 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
 
   function trocar(id, novo) {
     onMudar(lista.map((d) => (d.id === id ? novo : d)))
+  }
+
+  async function atualizarPrecoDoItem(d) {
+    if (!d.link || atualizando) return
+
+    setAtualizando(d.id)
+
+    const r = await buscarPreview(d.link)
+
+    setAtualizando("")
+
+    if (!r.ok || !r.preco) {
+      onAviso(r.ok ? "Não achei o preço nessa página. Edite o item para mudar à mão." : r.erro)
+      return
+    }
+
+    const novo = atualizarPreco(d, r.preco, agora())
+
+    onMudar(lista.map((x) => (x.id === d.id ? novo : x)))
+
+    const v = variacaoPreco(novo)
+    onAviso(r.preco === d.preco ? "O preço continua o mesmo" : r.preco < d.preco ? `Caiu para ${brl(r.preco)}${v ? ` (${v.pct}% desde o início)` : ""}` : `Subiu para ${brl(r.preco)}`)
   }
 
   function apagar(d) {
@@ -157,7 +181,9 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
           onCancelar={() => { setFormAberto(false); setEditandoId("") }}
           onSalvar={(dados) => {
             if (itemEditando) {
-              trocar(itemEditando.id, { ...itemEditando, ...dados })
+              const editado = { ...itemEditando, ...dados }
+              const novoPreco = Number(String(dados.preco).replace(",", "."))
+              trocar(itemEditando.id, novoPreco > 0 && novoPreco !== itemEditando.preco ? atualizarPreco(editado, novoPreco, agora()) : editado)
               onAviso("Item atualizado")
             } else {
               onMudar([...lista, criarDesejo({ ...dados, perfil }, novoId(), agora())])
@@ -248,6 +274,8 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
                 onAindaQuero={() => { const { esperarAte: _e, ...resto } = d; trocar(d.id, resto); onAviso("Ok, sem espera") }} // eslint-disable-line no-unused-vars
                 onEsperarMais={() => { trocar(d.id, esperarMais(d, agora())); onAviso("Pergunto de novo em 7 dias") }}
                 onGuardar={onGuardar ? () => onGuardar(d) : null}
+                onAtualizarPreco={d.link ? () => atualizarPrecoDoItem(d) : null}
+                atualizando={atualizando === d.id}
                 onApagar={() => setApagando(d)}
                 onDesfazer={() => setDesfazendo(d)}
               />
@@ -301,11 +329,32 @@ function Desejos({ lista, perfil, onMudar, contexto, contas = [], cartoes = [], 
   )
 }
 
-function CartaoDesejo({ d, perfil, selecionado, onAlternar, onSimular, onComprar, onEditar, onDesistir, onRetomar, onAindaQuero, onEsperarMais, onGuardar, onApagar, onDesfazer }) {
+// Linha pequena com os preços já vistos (da mais antiga para a mais nova)
+function MiniHistorico({ historico }) {
+  const valores = historico.map((h) => h.p)
+  const min = Math.min(...valores)
+  const max = Math.max(...valores)
+  const L = 120, A = 28
+  const x = (i) => (valores.length === 1 ? L : (i / (valores.length - 1)) * L)
+  const y = (v) => (max === min ? A / 2 : A - 3 - ((v - min) / (max - min)) * (A - 6))
+  const pontos = valores.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`)
+  const caiu = valores[valores.length - 1] <= valores[0]
+
+  return (
+    <svg className={`dsj-mini ${caiu ? "caiu" : "subiu"}`} viewBox={`0 0 ${L} ${A}`} role="img" aria-label={`Histórico de preço: ${valores.length} leituras`}>
+      <polyline points={`0,${A} ${pontos.join(" ")} ${L},${A}`} className="area" />
+      <polyline points={pontos.join(" ")} className="linha" />
+      <circle cx={x(valores.length - 1)} cy={y(valores[valores.length - 1])} r="2.6" />
+    </svg>
+  )
+}
+
+function CartaoDesejo({ d, perfil, selecionado, onAlternar, onSimular, onComprar, onEditar, onDesistir, onRetomar, onAindaQuero, onEsperarMais, onGuardar, onApagar, onDesfazer, onAtualizarPreco, atualizando }) {
   const loja = lojaDoLink(d.link)
   const cat = infoCategoria(d.categoria)
   const faltam = diasDeEspera(d, agora())
   const acabou = esperaAcabou(d, agora())
+  const variacao = variacaoPreco(d)
   const [aberto, setAberto] = useState(false)
   const mostrarAcoes = aberto || selecionado || acabou || d.estado !== "quero"
 
@@ -324,6 +373,15 @@ function CartaoDesejo({ d, perfil, selecionado, onAlternar, onSimular, onComprar
         {d.link && <a href={d.link} target="_blank" rel="noopener noreferrer" className="dsj-loja">{loja || "Abrir link"}</a>}
 
         <b className="dsj-preco valor-privado">{brl(d.estado === "comprei" && d.compra ? d.compra.valor : d.preco)}</b>
+
+        {d.estado === "quero" && variacao && (
+          <p className={`dsj-variacao ${variacao.pct < 0 ? "caiu" : "subiu"}`}>
+            {variacao.pct < 0 ? "↓" : "↑"} {Math.abs(variacao.pct)}% · era <span className="valor-privado">{brl(variacao.de)}</span>
+            {d.preco === menorPreco(d) && d.historico.length > 2 ? " · menor preço visto" : ""}
+          </p>
+        )}
+
+        {d.estado === "quero" && (d.historico || []).length >= 2 && <MiniHistorico historico={d.historico} />}
 
         <div className="dsj-meta">
           {cat && <span>{cat.nome}</span>}
@@ -361,6 +419,7 @@ function CartaoDesejo({ d, perfil, selecionado, onAlternar, onSimular, onComprar
             <button type="button" onClick={onSimular}>Simular</button>
             <button type="button" className="dsj-principal" onClick={onComprar}>Comprei</button>
             {onGuardar && perfil === "pessoal" && <button type="button" onClick={onGuardar}>Guardar para isso</button>}
+            {onAtualizarPreco && <button type="button" onClick={onAtualizarPreco} disabled={atualizando}>{atualizando ? "Buscando…" : "Atualizar preço"}</button>}
             <button type="button" onClick={onEditar}>Editar</button>
             {faltam === 0 && !acabou && <button type="button" onClick={onDesistir}>Desisti</button>}
           </>
@@ -387,6 +446,10 @@ function FormularioDesejo({ item, perfil, onCancelar, onSalvar }) {
   const [esperar, setEsperar] = useState(false)
   const [erro, setErro] = useState("")
   const [lendo, setLendo] = useState(false)
+  const [busca, setBusca] = useState({ estado: "", texto: "" })
+  const ultimoBuscado = useRef(item?.link || "")
+  const linkRef = useRef(link)
+  linkRef.current = link
   const arquivo = useRef(null)
   const campoNome = useRef(null)
 
@@ -409,6 +472,41 @@ function FormularioDesejo({ item, perfil, onCancelar, onSalvar }) {
     } finally {
       setLendo(false)
     }
+  }
+
+  // Lê título, preço e foto do link e preenche só o que ainda está vazio
+  async function buscarDoLink(forcar = false) {
+    const limpo = limparLink(linkRef.current)
+
+    if (!limpo || busca.estado === "lendo" || (!forcar && limpo === ultimoBuscado.current)) return
+
+    ultimoBuscado.current = limpo
+    setBusca({ estado: "lendo", texto: "Buscando dados do produto…" })
+
+    const r = await buscarPreview(limpo)
+
+    if (!r.ok) {
+      setBusca({ estado: "erro", texto: r.erro })
+      return
+    }
+
+    const preenchidos = []
+
+    if (r.titulo && !nome.trim()) { setNome(r.titulo.slice(0, LIMITE_NOME_DESEJO)); preenchidos.push("nome") }
+    if (r.preco && !String(preco).trim()) { setPreco(String(r.preco)); preenchidos.push("preço") }
+
+    if (r.foto && !foto) {
+      try {
+        setFoto(await fotoDeProduto(await arquivoDeDataUrl(r.foto)))
+        preenchidos.push("foto")
+      } catch { /* sem foto: segue */ }
+    }
+
+    setBusca(
+      preenchidos.length
+        ? { estado: "ok", texto: `Preenchi ${preenchidos.join(", ")} a partir de ${r.loja || "o link"}. Confira antes de guardar.` }
+        : { estado: "ok", texto: "Li o link, mas os campos já estavam preenchidos." }
+    )
   }
 
   function enviar(e) {
@@ -458,8 +556,26 @@ function FormularioDesejo({ item, perfil, onCancelar, onSalvar }) {
         <div className="plan-campo">
           <label htmlFor="dsj-link">Link do produto (opcional)</label>
           <div className="plan-entrada">
-            <input id="dsj-link" type="url" inputMode="url" placeholder="https://…" value={link} onChange={(e) => setLink(e.target.value)} />
+            <input
+              id="dsj-link"
+              type="url"
+              inputMode="url"
+              placeholder="https://…"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              onBlur={() => buscarDoLink()}
+              onPaste={() => setTimeout(() => buscarDoLink(), 60)}
+            />
           </div>
+
+          {limparLink(link) && (
+            <div className="dsj-busca">
+              <button type="button" onClick={() => buscarDoLink(true)} disabled={busca.estado === "lendo"}>
+                {busca.estado === "lendo" ? "Buscando…" : "Buscar dados do link"}
+              </button>
+              {busca.texto && <p className={`dsj-busca-texto ${busca.estado}`} role="status">{busca.texto}</p>}
+            </div>
+          )}
         </div>
 
         <div className="plan-campo">

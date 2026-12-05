@@ -1,7 +1,22 @@
 import { brl } from "../utils/formatar"
+import Convite from "./Convite"
 
 // Início: como o mês deve terminar (quanto deve sobrar ou faltar).
-function Previsao({ previsao }) {
+function Previsao({ previsao, vazia = false, onLancar }) {
+
+  if (vazia) {
+    return (
+      <Convite
+        icone="graficos"
+        titulo="Previsão do mês"
+        texto="Lance uma transação para ver quanto deve sobrar até o fim do mês."
+        acao="Lançar transação"
+        onAcao={onLancar}
+        principal
+        linhas
+      />
+    )
+  }
 
   const { saldoHoje, saldoPrevisto, diasRestantes, gastoProjetado, saidasPendentes, entradasPendentes, dadosSuficientes } = previsao
 

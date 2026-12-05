@@ -4,6 +4,15 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.39.0",
+    titulo: "Início para quem está começando e link nos Desejos",
+    itens: [
+      "Início: sem dados ainda, a coluna da direita mostra convites (previsão do mês, meta de gastos e caixinhas) em vez de ficar vazia",
+      "Desejos: cole o link do produto e o app preenche nome, preço e foto (quando a loja permite)",
+      "Desejos: histórico de preço com mini-gráfico, queda em porcentagem e botão Atualizar preço"
+    ]
+  },
+  {
     versao: "1.38.0",
     titulo: "Ícone e abertura azuis",
     itens: [

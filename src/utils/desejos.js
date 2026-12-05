@@ -16,6 +16,8 @@ export const PRECO_MAXIMO = 1000000000
 export const ESPERA_DIAS = 7
 // A foto é guardada dentro do documento do usuário, então precisa ser pequena
 export const LIMITE_FOTO_DESEJO = 12000
+// Quantas leituras de preço ficam guardadas por item (a mais antiga sai primeiro)
+export const MAX_HISTORICO = 30
 
 const MS_DIA = 24 * 60 * 60 * 1000
 const PREFIXO_FOTO = "data:image/jpeg;base64,"
@@ -123,6 +125,84 @@ export function validarDesejo({ nome, preco, link }) {
   return ""
 }
 
+// ---------- Histórico de preço ----------
+// Cada leitura é { d: "2026-12-05", p: 299.9 }, uma por dia (a do mesmo dia é substituída).
+
+const DIA_ISO = /^\d{4}-\d{2}-\d{2}$/
+
+export function limparHistorico(bruto) {
+  if (!Array.isArray(bruto)) return []
+
+  const porDia = new Map()
+
+  for (const h of bruto) {
+    if (!h || typeof h !== "object" || typeof h.d !== "string" || !DIA_ISO.test(h.d)) continue
+
+    const p = limparPreco(h.p)
+
+    if (p) porDia.set(h.d, p)
+  }
+
+  return [...porDia.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-MAX_HISTORICO)
+    .map(([d, p]) => ({ d, p }))
+}
+
+function diaLocal(data) {
+  const z = (n) => String(n).padStart(2, "0")
+
+  return `${data.getFullYear()}-${z(data.getMonth() + 1)}-${z(data.getDate())}`
+}
+
+// Guarda o preço de hoje no histórico (sem mexer no preço do item)
+export function registrarPreco(d, preco, agora = new Date()) {
+  const p = limparPreco(preco)
+
+  if (!p) return d
+
+  const hoje = diaLocal(agora)
+  const antes = (d.historico || []).filter((h) => h.d !== hoje)
+
+  return { ...d, historico: limparHistorico([...antes, { d: hoje, p }]) }
+}
+
+// Atualiza o preço do item e registra a leitura. Se ainda não há histórico, começa com o preço antigo.
+export function atualizarPreco(d, novoPreco, agora = new Date()) {
+  const p = limparPreco(novoPreco)
+
+  if (!p) return d
+
+  let base = d
+
+  if (!(d.historico || []).length) {
+    base = { ...d, historico: [{ d: diaLocal(new Date(d.criadoEm || agora)), p: d.preco }] }
+  }
+
+  return { ...registrarPreco(base, p, agora), preco: p }
+}
+
+// Variação desde a primeira leitura: { de, para, pct } ou null se não mudou / sem dados
+export function variacaoPreco(d) {
+  const h = d?.historico || []
+
+  if (h.length < 2) return null
+
+  const de = h[0].p
+  const para = h[h.length - 1].p
+
+  if (de === para) return null
+
+  return { de, para, pct: Math.round(((para - de) / de) * 100) }
+}
+
+// Menor preço já visto
+export function menorPreco(d) {
+  const h = d?.historico || []
+
+  return h.length ? Math.min(...h.map((x) => x.p)) : 0
+}
+
 // ---------- Limpeza (vale também para nuvem) ----------
 
 function dataIso(bruto) {
@@ -170,6 +250,7 @@ export function limparDesejos(bruto) {
     const esperarAte = dataIso(d.esperarAte)
     const compra = estado === "comprei" ? limparCompra(d.compra) : null
     const resolvidoEm = estado !== "quero" ? dataIso(d.resolvidoEm) : ""
+    const historico = limparHistorico(d.historico)
 
     limpos.push({
       id,
@@ -184,7 +265,8 @@ export function limparDesejos(bruto) {
       ...(d.perfil === "negocio" ? { perfil: "negocio" } : {}),
       ...(esperarAte && estado === "quero" ? { esperarAte } : {}),
       ...(compra ? { compra } : {}),
-      ...(resolvidoEm ? { resolvidoEm } : {})
+      ...(resolvidoEm ? { resolvidoEm } : {}),
+      ...(historico.length ? { historico } : {})
     })
 
     if (limpos.length >= MAX_DESEJOS * 3) break
@@ -212,7 +294,8 @@ export function criarDesejo({ nome, preco, link, foto, nota, categoria, esperar,
     ...(fotoDesejoValida(foto) ? { foto } : {}),
     ...(notaLimpa ? { nota: notaLimpa } : {}),
     ...(perfil === "negocio" ? { perfil: "negocio" } : {}),
-    ...(esperar ? { esperarAte: new Date(agora.getTime() + ESPERA_DIAS * MS_DIA).toISOString() } : {})
+    ...(esperar ? { esperarAte: new Date(agora.getTime() + ESPERA_DIAS * MS_DIA).toISOString() } : {}),
+    historico: [{ d: diaLocal(agora), p: limparPreco(preco) }]
   }
 }
 
