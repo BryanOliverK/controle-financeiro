@@ -4,6 +4,14 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.36.0",
+    titulo: "Menu lateral com rodapé fixo",
+    itens: [
+      "No computador, Avisos, Adicionar e Perfil ficam sempre à vista embaixo do menu, mesmo em telas baixas",
+      "Quando ainda há telas para ver, aparece um degradê com uma setinha que leva até elas"
+    ]
+  },
+  {
     versao: "1.35.0",
     titulo: "Entrada nova e modo escuro azul-noite",
     itens: [

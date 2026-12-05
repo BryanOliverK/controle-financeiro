@@ -587,3 +587,55 @@
   .conteudo { padding-bottom: 110px; }
 }
 .titulo-data-total { font-size: 18px; }
+
+/* ----- Rodapé fixo do menu: Avisos, Adicionar e Perfil sempre à vista ----- */
+
+/* Celular: o bloco some da estrutura e os itens se comportam como antes */
+.menu-fixos { display: contents; }
+.menu-rolar { display: none; }
+
+@media (min-width: 701px) {
+  .sidebar .menu-fixos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-top: 6px;
+    background: var(--rail);
+    z-index: 2;
+  }
+
+  /* Perfil e Avisos deixam de ter vida própria: o bloco todo é que fica preso */
+  .sidebar .menu-fixos .sidebar-item.rodape { position: relative; bottom: auto; margin-top: 0; box-shadow: none; }
+  .sidebar .menu-fixos .sidebar-item.destaque { margin-top: 4px; }
+
+  /* Quando ainda há telas embaixo: degradê + setinha clicável */
+  .sidebar .menu-fixos.rola { padding-top: 40px; background: linear-gradient(180deg, transparent 0, var(--rail) 34px); }
+
+  .sidebar .menu-rolar {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 24px;
+    margin-left: -15px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    cursor: pointer;
+    animation: menu-rolar-pula 1.6s ease-in-out infinite;
+  }
+
+  .sidebar .menu-rolar:hover { background: rgba(255, 255, 255, 0.2); }
+  .sidebar .menu-rolar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+
+@keyframes menu-rolar-pula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+@media (prefers-reduced-motion: reduce) { .sidebar .menu-rolar { animation: none; } }

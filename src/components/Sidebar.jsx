@@ -10,6 +10,9 @@ import {
   prenderRoda
 } from "../utils/menu"
 
+// Telas que ficam presas embaixo da coluna no computador (além do Adicionar e do Perfil)
+const FIXOS = ["avisos"]
+
 // Ícone de uma opção: o desenho (ou a foto/iniciais do Perfil) e o selo de não lidos
 function IconeItem({ item }) {
   return (
@@ -51,6 +54,8 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
   const [compacto, setCompacto] = useState(false)
   const [maisAberto, setMaisAberto] = useState(false)
   const botao = useRef(null)
+  const lista = useRef(null)
+  const [maisAbaixo, setMaisAbaixo] = useState(false)
 
   // Estilo "curva": as opções formam uma roda; só algumas aparecem e o resto entra ao rolar
   const [pos, setPos] = useState(0)
@@ -69,6 +74,28 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
     m.addEventListener("change", mudou)
     return () => m.removeEventListener("change", mudou)
   }, [])
+
+  // No computador, a lista pode rolar (janela baixa): avisa quando ainda há abas embaixo
+  useEffect(() => {
+    const el = lista.current
+
+    if (!el) {
+      return undefined
+    }
+
+    function medir() {
+      setMaisAbaixo(el.scrollHeight - el.clientHeight - el.scrollTop > 8)
+    }
+
+    medir()
+    el.addEventListener("scroll", medir, { passive: true })
+    window.addEventListener("resize", medir)
+
+    return () => {
+      el.removeEventListener("scroll", medir)
+      window.removeEventListener("resize", medir)
+    }
+  }, [estilo, abas.length])
 
   const abaAtual = abas.find((item) => item.id === aba) ?? abas[0]
   const posicoes = posicoesMenu(abas)
@@ -320,23 +347,60 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
             })}
           </div>
         ) : (
-        <div className="menu-lista-interno">
-          {abas.map((item, i) => (
-            <button
-              key={item.id}
-              className={classes(item, i)}
-              onClick={() => {
-                onMudar(item.id)
-                setAberto(false)
-              }}
-              aria-current={aba === item.id ? "page" : undefined}
-              title={item.nome}
-              style={{ "--dx": `${posicoes[item.id].dx}px` }}
-            >
-              <IconeItem item={item} />
-              <span className="sidebar-nome">{item.nome}</span>
-            </button>
-          ))}
+        <div className="menu-lista-interno" ref={lista}>
+          {abas.map((item, i) => {
+            const botaoItem = (
+              <button
+                key={item.id}
+                className={classes(item, i)}
+                onClick={() => {
+                  onMudar(item.id)
+                  setAberto(false)
+                }}
+                aria-current={aba === item.id ? "page" : undefined}
+                title={item.nome}
+                style={{ "--dx": `${posicoes[item.id].dx}px` }}
+              >
+                <IconeItem item={item} />
+                <span className="sidebar-nome">{item.nome}</span>
+              </button>
+            )
+
+            return FIXOS.includes(item.id) || item.destaque || item.rodape ? null : botaoItem
+          })}
+
+          {/* No computador este bloco fica preso embaixo: Avisos, Adicionar e Perfil sempre à vista */}
+          <div className={maisAbaixo ? "menu-fixos rola" : "menu-fixos"}>
+            {maisAbaixo && (
+              <button
+                type="button"
+                className="menu-rolar"
+                aria-label="Ver mais telas"
+                onClick={() => lista.current?.scrollBy({ top: 160, behavior: "smooth" })}
+              >
+                <Icone nome="chevronBaixo" tamanho={16} traco={2.2} />
+              </button>
+            )}
+
+            {abas.map((item, i) =>
+              FIXOS.includes(item.id) || item.destaque || item.rodape ? (
+                <button
+                  key={item.id}
+                  className={classes(item, i)}
+                  onClick={() => {
+                    onMudar(item.id)
+                    setAberto(false)
+                  }}
+                  aria-current={aba === item.id ? "page" : undefined}
+                  title={item.nome}
+                  style={{ "--dx": `${posicoes[item.id].dx}px` }}
+                >
+                  <IconeItem item={item} />
+                  <span className="sidebar-nome">{item.nome}</span>
+                </button>
+              ) : null
+            )}
+          </div>
         </div>
         )}
       </nav>
