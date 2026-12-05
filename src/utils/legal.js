@@ -1,7 +1,7 @@
 // Textos legais do app. Para mudar algo, edite aqui: a tela Legal só desenha o que está nesta lista.
 // Troque CONTATO_EMAIL pelo seu e-mail: a lei (LGPD) pede um canal para as pessoas falarem com você.
 
-export const CONTATO_EMAIL = ""
+export const CONTATO_EMAIL = "kayugakun@gmail.com"
 export const ATUALIZADO_EM = "02/12/2026"
 
 const contato = CONTATO_EMAIL

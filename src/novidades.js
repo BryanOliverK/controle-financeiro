@@ -4,6 +4,14 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.40.2",
+    titulo: "Excluir conta sai dos grupos",
+    itens: [
+      "Ao excluir a conta, você é removido de todos os grupos; se era o último membro e o criador, o grupo é apagado",
+      "E-mail de contato adicionado em Privacidade e Termos"
+    ]
+  },
+  {
     versao: "1.40.1",
     titulo: "Aviso melhor nos Desejos",
     itens: [

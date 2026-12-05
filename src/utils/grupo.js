@@ -275,3 +275,11 @@ export function totaisPorMembro(lancamentos, membros) {
 export function totalGasto(lancamentos) {
   return reais(lancamentos.reduce((s, l) => (l.tipo === "acerto" ? s : s + centavos(l.valor)), 0))
 }
+
+// Ao excluir a conta: quem é o último membro do grupo e criou ele apaga o grupo; senão só sai.
+// (As regras só deixam o criador apagar o grupo; os outros continuam com ele.)
+export function planoDeSaida({ uids = [], uid, criador }) {
+  const outros = uids.filter((u) => u !== uid)
+
+  return outros.length === 0 && criador === uid ? "excluir" : "sair"
+}

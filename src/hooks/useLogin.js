@@ -13,14 +13,60 @@ import {
   signOut,
   updateProfile
 } from 'firebase/auth'
-import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs } from 'firebase/firestore'
 
 import { auth, db, provider } from '../firebase'
 import { mensagemErroAuth } from '../utils/erroAuth'
 import { usaSenha, validarNomePerfil } from '../utils/perfil'
+import { planoDeSaida } from '../utils/grupo'
 
 // Chaves do localStorage apagadas ao sair (a cópia local some do aparelho).
 // Se um dia surgir um dado novo guardado no aparelho, ele entra aqui também.
+// Tira a pessoa de todos os grupos antes de apagar a conta (senão ela some da lista de membros só no nome).
+// Cada grupo é tentado separadamente: um que falhe não impede os outros nem a exclusão.
+async function sairDosGrupos(uid) {
+  let ponteiros = []
+
+  try {
+    ponteiros = (await getDocs(collection(db, "usuarios", uid, "grupos"))).docs
+  } catch {
+    return
+  }
+
+  for (const ponteiro of ponteiros) {
+    const gid = ponteiro.id
+
+    try {
+      const membros = await getDocs(collection(db, "grupos", gid, "membros"))
+      const grupo = await getDoc(doc(db, "grupos", gid))
+      const plano = planoDeSaida({
+        uids: membros.docs.map((m) => m.id),
+        uid,
+        criador: grupo.exists() ? grupo.data().criador : ""
+      })
+
+      if (plano === "excluir") {
+        const despesas = await getDocs(collection(db, "grupos", gid, "despesas"))
+        await Promise.all(despesas.docs.map((d) => deleteDoc(d.ref)))
+      }
+
+      await deleteDoc(doc(db, "grupos", gid, "membros", uid))
+
+      if (plano === "excluir") {
+        await deleteDoc(doc(db, "grupos", gid))
+      }
+    } catch {
+      // Grupo já apagado ou sem permissão: segue para o próximo
+    }
+
+    try {
+      await deleteDoc(ponteiro.ref)
+    } catch {
+      // O ponteiro some junto na próxima limpeza
+    }
+  }
+}
+
 export const CHAVES_LOCAIS = [
   "transacoes", "caixinhas", "saldo", "entradas", "saidas", "cdi", "pctCdi",
   "orcamentos", "recorrentes", "categoriasExtras", "cartoes", "faturasPagas", "avisosLidos", "dividas", "contas", "transferencias", "foto", "metaGasto", "historico", "aparelhos", "cenarios", "ultimoBackup", "perfilAtivo", "negocio", "desejos",
@@ -232,6 +278,8 @@ export function useLogin() {
         nuvemApagada: false
       }
     }
+
+    await sairDosGrupos(pessoa.uid)
 
     try {
       // As cópias de backup ficam numa subpasta, que não some junto com o documento

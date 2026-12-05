@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   calcularSaldos, codigoValido, conviteVencido, dividirIgual, dividirPercentual, formatarCodigo, gerarCodigo,
-  limparCodigo, limparLancamentos, montarAcerto, montarDespesa, sugerirAcertos, totaisPorMembro, totalGasto
-} from "./grupo"
+  limparCodigo, limparLancamentos, montarAcerto, montarDespesa, sugerirAcertos, totaisPorMembro, totalGasto, planoDeSaida } from "./grupo"
 
 const soma = (o) => Math.round(Object.values(o).reduce((s, v) => s + v * 100, 0)) / 100
 
@@ -116,5 +115,17 @@ describe("saldos", () => {
     expect(t.pago).toEqual({ a: 90, b: 30, c: 0 })
     expect(t.parte).toEqual({ a: 45, b: 45, c: 30 })
     expect(totalGasto([...despesas, { tipo: "acerto", valor: 500 }])).toBe(120)
+  })
+})
+
+describe("planoDeSaida (excluir conta)", () => {
+  it("apaga o grupo só quando é o último membro e o criador", () => {
+    expect(planoDeSaida({ uids: ["a"], uid: "a", criador: "a" })).toBe("excluir")
+    expect(planoDeSaida({ uids: [], uid: "a", criador: "a" })).toBe("excluir")
+  })
+
+  it("sai sem apagar quando sobra mais gente ou não é o criador", () => {
+    expect(planoDeSaida({ uids: ["a", "b"], uid: "a", criador: "a" })).toBe("sair")
+    expect(planoDeSaida({ uids: ["a"], uid: "a", criador: "b" })).toBe("sair")
   })
 })
