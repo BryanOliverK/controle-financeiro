@@ -299,6 +299,7 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
       <nav className="menu-lista" aria-label="Menu principal">
         {roda ? (
           <div
+            ref={lista}
             className={arrastando ? "menu-lista-interno roda arrastando" : "menu-lista-interno roda"}
             style={{ "--roda-h": `${naRoda * ALTURA_ITEM_RODA}px` }}
             onPointerDown={tocou}
@@ -316,35 +317,62 @@ function Sidebar({ abas, aba, onMudar, estilo = ESTILO_MENU_PADRAO }) {
               }
             }}
           >
-            {ordemRoda.map((item, i) => {
-              const p = posicaoRoda(i, pos, naRoda)
-              const dentro = !celular || (aberto && p.clicavel)
+            {(() => {
+              const itemRoda = (item, i) => {
+                const p = posicaoRoda(i, pos, naRoda)
+                const dentro = !celular || (aberto && p.clicavel)
+
+                return (
+                  <button
+                    key={item.id}
+                    className={classes(item, abas.indexOf(item))}
+                    onClick={() => {
+                      onMudar(item.id)
+                      setAberto(false)
+                    }}
+                    aria-current={aba === item.id ? "page" : undefined}
+                    aria-hidden={dentro ? undefined : true}
+                    tabIndex={dentro ? 0 : -1}
+                    title={item.nome}
+                    style={{
+                      "--y": `${p.y}px`,
+                      "--dx": `${p.dx}px`,
+                      "--s": p.escala,
+                      "--o": p.opacidade,
+                      ...(dentro ? {} : { pointerEvents: "none" })
+                    }}
+                  >
+                    <IconeItem item={item} />
+                    <span className="sidebar-nome">{item.nome}</span>
+                  </button>
+                )
+              }
+
+              const ehFixo = (item) => FIXOS.includes(item.id) || item.destaque || item.rodape
+              const fixosRoda = abas.filter(ehFixo)
 
               return (
-                <button
-                  key={item.id}
-                  className={classes(item, abas.indexOf(item))}
-                  onClick={() => {
-                    onMudar(item.id)
-                    setAberto(false)
-                  }}
-                  aria-current={aba === item.id ? "page" : undefined}
-                  aria-hidden={dentro ? undefined : true}
-                  tabIndex={dentro ? 0 : -1}
-                  title={item.nome}
-                  style={{
-                    "--y": `${p.y}px`,
-                    "--dx": `${p.dx}px`,
-                    "--s": p.escala,
-                    "--o": p.opacidade,
-                    ...(dentro ? {} : { pointerEvents: "none" })
-                  }}
-                >
-                  <IconeItem item={item} />
-                  <span className="sidebar-nome">{item.nome}</span>
-                </button>
+                <>
+                  {ordemRoda.map((item, i) => (ehFixo(item) ? null : itemRoda(item, i)))}
+
+                  {/* No computador: Avisos, Adicionar e Perfil presos embaixo (no celular o bloco some da estrutura) */}
+                  <div className={maisAbaixo ? "menu-fixos rola" : "menu-fixos"}>
+                    {maisAbaixo && (
+                      <button
+                        type="button"
+                        className="menu-rolar"
+                        aria-label="Ver mais telas"
+                        onClick={() => lista.current?.scrollBy({ top: 160, behavior: "smooth" })}
+                      >
+                        <Icone nome="chevronBaixo" tamanho={16} traco={2.2} />
+                      </button>
+                    )}
+
+                    {fixosRoda.map((item) => itemRoda(item, ordemRoda.indexOf(item)))}
+                  </div>
+                </>
               )
-            })}
+            })()}
           </div>
         ) : (
         <div className="menu-lista-interno" ref={lista}>

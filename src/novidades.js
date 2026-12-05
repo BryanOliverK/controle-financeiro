@@ -4,6 +4,13 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.37.1",
+    titulo: "Adicionar sempre à vista no menu",
+    itens: [
+      "Corrigido: no computador, o rodapé fixo (Avisos, Adicionar e Perfil) agora aparece em qualquer estilo de menu escolhido no Perfil"
+    ]
+  },
+  {
     versao: "1.37.0",
     titulo: "Login no visual Cédula",
     itens: [
