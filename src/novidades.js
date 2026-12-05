@@ -4,6 +4,14 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.38.0",
+    titulo: "Ícone e abertura azuis",
+    itens: [
+      "Novo ícone do app: a cédula R$ em azul-marinho",
+      "A tela de abertura do celular (ao tocar no ícone instalado) agora é azul, em vez de verde"
+    ]
+  },
+  {
     versao: "1.37.1",
     titulo: "Adicionar sempre à vista no menu",
     itens: [

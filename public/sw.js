@@ -8,7 +8,7 @@
 // principal é sempre buscada na rede primeiro. Só aumente VERSAO se quiser
 // forçar a limpeza do cache.
 
-const VERSAO = "v1"
+const VERSAO = "v2"
 const CACHE = `controle-financeiro-${VERSAO}`
 
 self.addEventListener("install", () => {
