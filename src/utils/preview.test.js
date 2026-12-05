@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { extrair, lerPreco } from "../../api/preview.mjs"
-import { buscarPreview } from "./previewLink"
+import { avisoLojaBloqueou, buscarPreview } from "./previewLink"
 import { atualizarPreco, criarDesejo, limparDesejos, limparHistorico, menorPreco, registrarPreco, variacaoPreco } from "./desejos"
 
 describe("api/preview: ler preço", () => {
@@ -65,6 +65,7 @@ describe("buscarPreview (cliente)", () => {
     const r = await buscarPreview("https://a.com/p", async () => resposta({ ok: false, erro: "a loja respondeu 403" }))
     expect(r.ok).toBe(false)
     expect(r.erro).toMatch(/Preencha à mão/)
+    expect(r.erro).toMatch(/O A bloqueia|Essa loja bloqueia/)
   })
 
   it("trata a falta do servidor (modo dev) e erros de rede sem quebrar", async () => {
@@ -129,5 +130,14 @@ describe("histórico de preço dos desejos", () => {
   it("o histórico sobrevive à limpeza geral dos desejos", () => {
     const d = atualizarPreco(criarDesejo(base, "a", dia("01")), 300, dia("04"))
     expect(limparDesejos([d])[0].historico).toEqual(d.historico)
+  })
+})
+
+describe("aviso de loja que bloqueia", () => {
+  it("cita a loja e sugere lojas que costumam funcionar", () => {
+    const a = avisoLojaBloqueou("https://pt.aliexpress.com/item/1.html")
+    expect(a).toMatch(/^O AliExpress bloqueia/)
+    expect(a).toMatch(/Mercado Livre/)
+    expect(avisoLojaBloqueou("nada")).toMatch(/^Essa loja bloqueia/)
   })
 })

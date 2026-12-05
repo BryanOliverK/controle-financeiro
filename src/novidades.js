@@ -4,6 +4,13 @@
 
 export const NOVIDADES = [
   {
+    versao: "1.40.1",
+    titulo: "Aviso melhor nos Desejos",
+    itens: [
+      "Quando uma loja bloqueia a leitura do link, o aviso diz qual loja foi, que o link fica salvo e quais lojas costumam funcionar"
+    ]
+  },
+  {
     versao: "1.40.0",
     titulo: "Tutorial interativo",
     itens: [
